@@ -1,0 +1,52 @@
+---
+title: "微信小程序接入 DeepSeek 的踩坑记录"
+date: "2026-06-09"
+summary: "用云开发云函数中转大模型 API，绕过小程序域名白名单限制，再把流式输出做顺。"
+category: "AI"
+tags: ["微信小程序", "DeepSeek", "云开发"]
+---
+
+做「AI 聊天回忆馆」时，最核心的一环是让小程序能调用 DeepSeek 的对话接口。直接调不行——小程序的 `request` 合法域名需要备案域名，而且 API Key 放在前端等于裸奔。
+
+## 方案：云函数中转
+
+把 API Key 藏在云函数环境变量里，小程序只调自己的云函数：
+
+```javascript
+// 云函数 chat/index.js
+const cloud = require('wx-server-sdk')
+cloud.init()
+
+exports.main = async (event) => {
+  const res = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${process.env.DEEPSEEK_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: event.messages,
+    }),
+  })
+  return res.json()
+}
+```
+
+## 踩过的坑
+
+### 云函数超时
+
+默认超时只有 3 秒，大模型一思考就超。要在 `config.json` 里把 `timeout` 调到 60。
+
+### 上下文长度
+
+把整个聊天记录都塞进 `messages` 会越来越贵、越来越慢。我的做法是只保留最近 10 轮，更早的内容用一条 system 摘要顶替。
+
+### 内容安全
+
+用户输入和模型输出都要过 `security.msgSecCheck`，不然审核过不了。这一步千万别省。
+
+## 小结
+
+云函数中转是小程序接大模型的标准姿势：Key 不出后端、域名不用配、计费可控。下一步想把流式输出也做了，体验会好很多。

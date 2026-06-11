@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jing's Lab — 个人博客与作品集
 
-## Getting Started
+靖淯茗的个人网站：技术博客 + 项目作品集 + 成长记录。
 
-First, run the development server:
+线上地址：http://192.144.167.228/ （备案后切换为 https://fitpiece.top）
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 技术栈
+
+- **Next.js 16**（App Router，静态导出 `output: export`）
+- **TypeScript** + **Tailwind CSS v4** + **Framer Motion**
+- **MDX** 博客（next-mdx-remote + shiki 代码高亮 + rehype-slug 目录锚点）
+- **Fuse.js** 客户端全文搜索
+- **Twikoo** 自托管评论（服务器 Docker 容器，经 nginx `/twikoo/` 反代）
+- 构建后自动生成 **RSS**（/rss.xml）与 **Sitemap**（/sitemap.xml）
+
+## 目录结构
+
+```
+content/posts/        # 博客文章（.mdx），写完即发
+src/app/              # 页面：首页 / blog / projects / fitness
+src/components/       # Header、Footer、粒子背景、滚动动画、评论等
+src/lib/site.ts       # 个人信息、技能、项目、时间线数据（改这里）
+src/lib/posts.ts      # 文章读取与目录提取
+scripts/postbuild.mjs # RSS + Sitemap 生成
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 写文章
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+在 `content/posts/` 新建 `xxx.mdx`：
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```mdx
+---
+title: "标题"
+date: "2026-06-12"
+summary: "一句话摘要"
+category: "AI"        # AI / 数据库 / 操作系统 / Web开发 / 学习笔记 / 生活
+tags: ["标签1", "标签2"]
+---
 
-## Learn More
+正文 Markdown……
+```
 
-To learn more about Next.js, take a look at the following resources:
+注意：`date` 晚于当天的文章不会发布（预留定时发布能力）。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 本地开发
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
 
-## Deploy on Vercel
+## 部署
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+./deploy.sh      # next build + rsync 到服务器 ~/www/blog/
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+服务器端：nginx:alpine 容器托管静态文件（80 端口），同一 docker 网络里的
+twikoo 容器提供评论后端。nginx 配置备份在 blog 仓库 `server/blog.conf`。
+
+## 域名切换（备案通过后）
+
+1. `src/lib/site.ts` 改 `SITE.url`，`deploy.sh` 与本 README 改地址
+2. 构建时带 `SITE_URL=https://fitpiece.top`（RSS/Sitemap 用）
+3. 服务器加 Caddy 或 nginx 证书配置，启用 HTTPS
