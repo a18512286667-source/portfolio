@@ -17,7 +17,7 @@
 
 ```
 content/posts/        # 博客文章（.mdx），写完即发
-src/app/              # 页面：首页 / blog / projects / fitness
+src/app/              # 页面：首页 / blog / projects / lab
 src/components/       # Header、Footer、粒子背景、滚动动画、评论等
 src/lib/site.ts       # 个人信息、技能、项目、时间线数据（改这里）
 src/lib/posts.ts      # 文章读取与目录提取

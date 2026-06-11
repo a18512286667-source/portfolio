@@ -46,7 +46,7 @@ ${posts
 </rss>
 `;
 
-const staticPages = ["", "blog/", "projects/", "fitness/"];
+const staticPages = ["", "blog/", "projects/", "lab/"];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[...staticPages.map((p) => `${SITE_URL}/${p}`), ...posts.map((p) => `${SITE_URL}/blog/${encodeURIComponent(p.slug)}/`)]

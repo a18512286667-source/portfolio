@@ -10,7 +10,7 @@ const NAV = [
   { href: "/", label: "首页" },
   { href: "/blog/", label: "博客" },
   { href: "/projects/", label: "项目" },
-  { href: "/fitness/", label: "健身" },
+  { href: "/lab/", label: "实验室" },
 ];
 
 export default function Header() {
