@@ -75,8 +75,12 @@ export const TIMELINE = [
 ];
 
 export const CONTACTS = [
-  { name: "GitHub", value: "github.com/yourname", href: "https://github.com/" },
-  { name: "Email", value: "hello@fitpiece.top", href: "mailto:hello@fitpiece.top" },
-  { name: "微信", value: "扫码添加（建设中）", href: "" },
-  { name: "Telegram", value: "@yourname", href: "" },
+  {
+    name: "Email",
+    value: "18512286667@163.com",
+    href: "mailto:18512286667@163.com",
+  },
+  { name: "微信", value: "鲤长青 · 点击查看二维码", href: "/wechat-qr.jpg" },
+  { name: "GitHub", value: "待补充", href: "" },
+  { name: "Telegram", value: "待补充", href: "" },
 ];
