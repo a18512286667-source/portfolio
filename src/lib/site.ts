@@ -27,10 +27,10 @@ export const PROJECTS = [
   },
   {
     name: "FitPiece 拼图游戏",
-    desc: "Web 端拼图游戏，支持注册登录、上传图片自动切片生成拼图关卡。",
-    tech: ["JavaScript", "CloudBase", "Canvas"],
+    desc: "Web 端拼图游戏：上传图片自动切片生成关卡，支持账号系统、自定义头像、公共图库与盲拼模式。自建 Node 后端，从注册登录到安全加固全部自己实现。",
+    tech: ["JavaScript", "Node.js", "Canvas", "自托管"],
     github: "",
-    preview: "",
+    preview: "/fitpiece/",
     featured: true,
   },
   {

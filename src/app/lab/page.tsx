@@ -16,10 +16,10 @@ const SERVICES = [
   },
   {
     name: "FitPiece 拼图",
-    desc: "上传任意图片生成拼图关卡的 Web 小游戏。",
-    status: "即将部署",
-    href: "",
-    tech: ["JavaScript", "Canvas"],
+    desc: "上传任意图片生成拼图关卡的 Web 小游戏，自带账号系统与公共图库。",
+    status: "运行中",
+    href: "http://192.144.167.228/fitpiece/",
+    tech: ["Node.js", "Canvas"],
   },
   {
     name: "Twikoo 评论",
