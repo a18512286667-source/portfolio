@@ -18,7 +18,9 @@ export default function Particles() {
     let h = 0;
     let raf = 0;
     const DPR = Math.min(2, window.devicePixelRatio || 1);
-    const COUNT = 55;
+    // 移动端减少粒子数量，避免掉帧
+    const isMobile = window.innerWidth < 768;
+    const COUNT = isMobile ? 20 : 55;
 
     const dots = Array.from({ length: COUNT }, () => ({
       x: Math.random(),

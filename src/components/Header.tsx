@@ -8,6 +8,7 @@ import ThemeToggle from "./ThemeToggle";
 
 const NAV = [
   { href: "/", label: "首页" },
+  { href: "/#about", label: "关于" },
   { href: "/blog/", label: "博客" },
   { href: "/projects/", label: "项目" },
   { href: "/lab/", label: "实验室" },

@@ -3,17 +3,20 @@ export const SITE = {
   author: "靖淯茗",
   url: "http://192.144.167.228", // 备案后换成 https://fitpiece.top
   slogan: "Build · Learn · Share",
+  ogImage: "/og-image.png", // 全局分享图
 };
 
-export const SKILLS = [
-  { name: "Python", level: 80, desc: "数据处理、脚本与 AI 应用开发" },
-  { name: "Java", level: 70, desc: "面向对象与课程项目开发" },
-  { name: "MySQL", level: 75, desc: "数据库设计、SQL 与 JDBC" },
-  { name: "Linux", level: 70, desc: "服务器部署、Shell 与 Docker" },
-  { name: "JavaScript", level: 75, desc: "Web 与微信小程序开发" },
-  { name: "TypeScript", level: 60, desc: "类型安全的工程化前端" },
-  { name: "Next.js", level: 60, desc: "React 全栈与静态站点" },
-  { name: "AI Tools", level: 85, desc: "Prompt 工程与 Agent 工作流" },
+export type SkillLevel = "熟练" | "掌握" | "了解";
+
+export const SKILLS: { name: string; level: SkillLevel; desc: string }[] = [
+  { name: "Python", level: "熟练", desc: "数据处理、脚本与 AI 应用开发" },
+  { name: "MySQL", level: "熟练", desc: "数据库设计、SQL 与 JDBC" },
+  { name: "JavaScript", level: "熟练", desc: "Web 与微信小程序开发" },
+  { name: "AI Tools", level: "熟练", desc: "Prompt 工程与 Agent 工作流" },
+  { name: "Java", level: "掌握", desc: "面向对象与课程项目开发" },
+  { name: "Linux", level: "掌握", desc: "服务器部署、Shell 与 Docker" },
+  { name: "Next.js", level: "掌握", desc: "React 全栈与静态站点" },
+  { name: "TypeScript", level: "了解", desc: "类型安全的工程化前端" },
 ];
 
 export const PROJECTS = [
@@ -77,10 +80,9 @@ export const TIMELINE = [
 export const CONTACTS = [
   {
     name: "Email",
-    value: "18512286667@163.com",
-    href: "mailto:18512286667@163.com",
+    value: "jing.lab@163.com",
+    href: "mailto:jing.lab@163.com",
   },
   { name: "微信", value: "鲤长青 · 点击查看二维码", href: "/wechat-qr.jpg" },
-  { name: "GitHub", value: "待补充", href: "" },
-  { name: "Telegram", value: "待补充", href: "" },
+  { name: "GitHub", value: "建设中 · 即将上线", href: "" },
 ];

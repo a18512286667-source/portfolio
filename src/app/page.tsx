@@ -92,24 +92,38 @@ export default function Home() {
           <Reveal>
             <h2 className="text-2xl font-bold mb-8">技能</h2>
           </Reveal>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {SKILLS.map((s, i) => (
-              <Reveal key={s.name} delay={i * 0.05}>
-                <div className="rounded-xl border border-line bg-surface p-5 h-full">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-semibold">{s.name}</h3>
-                    <span className="text-xs text-muted">{s.level}%</span>
+          <div className="flex flex-wrap gap-3">
+            {SKILLS.map((s, i) => {
+              const levelColors: Record<typeof s.level, string> = {
+                熟练:
+                  "bg-primary/10 text-primary border-primary/30",
+                掌握:
+                  "bg-accent/10 text-accent border-accent/30",
+                了解:
+                  "bg-[var(--surface)] text-muted border-line",
+              };
+              return (
+                <Reveal key={s.name} delay={i * 0.05}>
+                  <div className="group relative rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-primary cursor-default">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-semibold text-sm">
+                        {s.name}
+                      </span>
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-full border font-medium ${levelColors[s.level]}`}
+                      >
+                        {s.level}
+                      </span>
+                    </div>
+                    {/* hover 浮出描述 */}
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-foreground text-background text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
+                      {s.desc}
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground" />
+                    </div>
                   </div>
-                  <div className="h-1 rounded-full bg-line overflow-hidden mb-3">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${s.level}%` }}
-                    />
-                  </div>
-                  <p className="text-xs text-muted leading-relaxed">{s.desc}</p>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              );
+            })}
           </div>
         </section>
 

@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
 import { getAllPosts, getPost, extractToc } from "@/lib/posts";
+import { SITE } from "@/lib/site";
 import Twikoo from "@/components/Twikoo";
 
 export function generateStaticParams() {
@@ -18,7 +19,26 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(decodeURIComponent(slug));
-  return { title: post.title, description: post.summary };
+  return {
+    title: post.title,
+    description: post.summary,
+    openGraph: {
+      title: post.title,
+      description: post.summary,
+      type: "article",
+      publishedTime: post.date,
+      url: `${SITE.url}/blog/${post.slug}/`,
+      siteName: "Jing's Lab",
+      locale: "zh_CN",
+      images: [{ url: SITE.ogImage, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.summary,
+      images: [SITE.ogImage],
+    },
+  };
 }
 
 export default async function PostPage({
