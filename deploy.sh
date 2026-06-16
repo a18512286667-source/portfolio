@@ -9,4 +9,8 @@ npm run build
 echo "==> 同步到服务器..."
 rsync -az --delete out/ tencent:~/www/blog/
 
+# 统一权限：目录 755 / 文件 644，避免本地怪权限导致 nginx 容器无法读取（403）
+echo "==> 修正权限..."
+ssh tencent 'find ~/www/blog -type d -exec chmod 755 {} \; && find ~/www/blog -type f -exec chmod 644 {} \;'
+
 echo "==> 发布完成: http://192.144.167.228/"
