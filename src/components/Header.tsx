@@ -44,8 +44,9 @@ export default function Header() {
 
         <nav className="hidden sm:flex items-center gap-1">
           {NAV.map((item) => {
-            const active =
-              item.href === "/"
+            const active = item.href.includes("#")
+              ? false // 页内锚点（如 /#about）不参与高亮
+              : item.href === "/"
                 ? pathname === "/"
                 : pathname.startsWith(item.href.replace(/\/$/, ""));
             return (

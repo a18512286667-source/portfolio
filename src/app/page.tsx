@@ -92,33 +92,32 @@ export default function Home() {
           <Reveal>
             <h2 className="text-2xl font-bold mb-8">技能</h2>
           </Reveal>
-          <div className="flex flex-wrap gap-3">
+          <div className="border-y border-line">
             {SKILLS.map((s, i) => {
-              const levelColors: Record<typeof s.level, string> = {
-                熟练:
-                  "bg-primary/10 text-primary border-primary/30",
-                掌握:
-                  "bg-accent/10 text-accent border-accent/30",
-                了解:
-                  "bg-[var(--surface)] text-muted border-line",
-              };
+              const filled = s.level === "熟练" ? 3 : s.level === "掌握" ? 2 : 1;
               return (
-                <Reveal key={s.name} delay={i * 0.05}>
-                  <div className="group relative rounded-xl border border-line bg-surface px-4 py-3 transition-colors hover:border-primary cursor-default">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-semibold text-sm">
-                        {s.name}
-                      </span>
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full border font-medium ${levelColors[s.level]}`}
-                      >
+                <Reveal key={s.name} delay={i * 0.04}>
+                  <div className="flex items-center gap-4 py-3.5 border-b border-line last:border-0 group">
+                    <span className="font-medium w-24 sm:w-28 shrink-0 group-hover:text-primary transition-colors">
+                      {s.name}
+                    </span>
+                    <span className="text-sm text-muted flex-1 truncate">
+                      {s.desc}
+                    </span>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <div className="flex gap-1">
+                        {[0, 1, 2].map((d) => (
+                          <span
+                            key={d}
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              d < filled ? "bg-primary" : "bg-line"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs text-muted w-7 text-right">
                         {s.level}
                       </span>
-                    </div>
-                    {/* hover 浮出描述 */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-foreground text-background text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                      {s.desc}
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-foreground" />
                     </div>
                   </div>
                 </Reveal>
