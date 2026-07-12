@@ -9,17 +9,19 @@
   --accent: #16a34a;
   --foreground: #0f172a;
   --muted: #64748b;
+  --faint: #94a3b8;
   --line: #e2e8f0;
 }
 
 .dark {
-  --background: #0f172a;
-  --surface: #1e293b;
-  --primary: #3b82f6;
-  --accent: #22c55e;
-  --foreground: #f8fafc;
-  --muted: #94a3b8;
-  --line: #2b3a52;
+  --background: #0a0b0e;
+  --surface: #0d0f14;
+  --primary: #38e8b0;
+  --accent: #38e8b0;
+  --foreground: #e8e9ec;
+  --muted: #9aa0ac;
+  --faint: #5b616d;
+  --line: rgb(255 255 255 / 8%);
 }
 
 @theme inline {
@@ -29,11 +31,25 @@
   --color-accent: var(--accent);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-line: var(--line);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
-    monospace;
+  --font-sans: "Space Grotesk", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@keyframes jl-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes jl-pulse {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes jl-scrolldot {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
 }
 
 html {
@@ -96,10 +112,15 @@ body {
   margin: 0.35rem 0;
 }
 .prose blockquote {
-  border-left: 2px solid var(--line);
-  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  padding: 0.9rem 1.3rem;
   color: var(--muted);
-  margin: 1.2rem 0;
+  margin: 1.4rem 0;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+.prose blockquote p {
+  margin: 0;
 }
 .prose code:not(pre code) {
   background: var(--surface);
@@ -110,14 +131,30 @@ body {
   font-family: var(--font-mono);
 }
 .prose pre {
+  position: relative;
   border-radius: 10px;
   border: 1px solid var(--line);
-  padding: 1rem 1.2rem;
+  padding: 2.6rem 1.2rem 1rem;
   overflow-x: auto;
-  margin: 1.4rem 0;
+  margin: 1.6rem 0;
   font-size: 0.9rem;
   line-height: 1.7;
   background: #0d1117 !important;
+}
+/* macOS 风格三色点 */
+.prose pre::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: 18px 0 0 #febc2e, 36px 0 0 #28c840;
+}
+.prose pre > code {
+  display: block;
 }
 .prose pre code {
   font-family: var(--font-mono);

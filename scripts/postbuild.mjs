@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
-const SITE_URL = process.env.SITE_URL || "http://192.144.167.228";
+const SITE_URL = process.env.SITE_URL || "https://fitpiece.top";
 const outDir = path.resolve("out");
 const postsDir = path.resolve("content/posts");
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import SiteShell from "@/components/SiteShell";
 import { SITE } from "@/lib/site";
 
 const titleDefault = "靖淯茗 | Jing's Lab";
@@ -33,8 +32,6 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInit = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"){document.documentElement.classList.remove("dark")}else{document.documentElement.classList.add("dark")}}catch(e){document.documentElement.classList.add("dark")}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -42,11 +39,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className="dark h-full antialiased" suppressHydrationWarning>
-      <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+      </head>
+      <body className="min-h-full">
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

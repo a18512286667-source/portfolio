@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Jing's Lab",
   author: "靖淯茗",
-  url: "http://192.144.167.228", // 备案后换成 https://fitpiece.top
+  url: "https://fitpiece.top",
   slogan: "Build · Learn · Share",
   ogImage: "/og-image.png", // 全局分享图
 };
@@ -25,7 +25,7 @@ export const PROJECTS = [
     desc: "基于大模型的微信小程序：和 AI 聊天，并把珍贵对话归档成可回看的回忆。",
     tech: ["微信小程序", "CloudBase", "DeepSeek API", "COS"],
     github: "",
-    preview: "",
+    preview: "https://brain.fitpiece.top/",
     featured: true,
   },
   {
@@ -33,8 +33,24 @@ export const PROJECTS = [
     desc: "Web 端拼图游戏：上传图片自动切片生成关卡，支持账号系统、自定义头像、公共图库与盲拼模式。自建 Node 后端，从注册登录到安全加固全部自己实现。",
     tech: ["JavaScript", "Node.js", "Canvas", "自托管"],
     github: "",
-    preview: "/fitpiece/",
+    preview: "https://game.fitpiece.top/",
     featured: true,
+  },
+  {
+    name: "诗云 · 中华诗词星图",
+    desc: "刘慈欣《诗云》意象的可视化复刻：34 万首古诗渲染成 3D 粒子星云，按朝代/作者/主题聚类，深空与宣纸双主题切换。",
+    tech: ["Three.js", "Vite", "WebGL", "自托管"],
+    github: "",
+    preview: "https://shiyun.fitpiece.top/",
+    featured: true,
+  },
+  {
+    name: "本站 Jing's Lab",
+    desc: "你正在看的这个网站：博客 + 作品集 + 成长记录，自托管 Twikoo 评论与图床，全程自己部署。",
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Docker"],
+    github: "",
+    preview: "/",
+    featured: false,
   },
   {
     name: "学生管理系统",
@@ -42,14 +58,6 @@ export const PROJECTS = [
     tech: ["Java", "MySQL", "JDBC"],
     github: "",
     preview: "",
-    featured: true,
-  },
-  {
-    name: "本站 Jing's Lab",
-    desc: "你正在看的这个网站：博客 + 作品集 + 成长记录，自托管评论与图床。",
-    tech: ["Next.js", "TypeScript", "Tailwind CSS", "Docker"],
-    github: "",
-    preview: "/",
     featured: false,
   },
 ];
@@ -77,12 +85,19 @@ export const TIMELINE = [
   },
 ];
 
+/** 博客文章封面图（按 slug；缺省回退占位图） */
+export const POST_COVERS: Record<string, string> = {
+  "shiyun-poetry-cloud": "/projects/shiyun.png",
+  "building-fitpiece": "/projects/fitpiece.png",
+  "build-my-own-server": "/projects/lab.png",
+  "hello-world": "/projects/jingslab.png",
+};
+
 export const CONTACTS = [
   {
     name: "Email",
-    value: "jing.lab@163.com",
-    href: "mailto:jing.lab@163.com",
+    value: "18512286667@163.com",
+    href: "mailto:18512286667@163.com",
   },
   { name: "微信", value: "鲤长青 · 点击查看二维码", href: "/wechat-qr.jpg" },
-  { name: "GitHub", value: "建设中 · 即将上线", href: "" },
 ];
