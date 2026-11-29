@@ -483,20 +483,25 @@ h3 {
   }
 }
 
-/* 滚动渐入：只在有 JS 时先隐藏（html[data-js] 由 layout 的内联脚本设置），
-   没有 JS 或 JS 出错时内容照常显示。--d 控制同组元素的先后。 */
-html[data-js] [data-reveal] {
+/* 滚动渐入：内容默认可见。只有 ScrollEffects 组件真正启动后才会给 <html> 加 data-reveal-ready，
+   那之后视口外的元素才先隐藏、滚到时渐入。JS 没加载、加载失败或出错时，内容始终可见。
+   --d 控制同组元素的先后。 */
+html[data-reveal-ready] [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 28px, 0);
   transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
   transition-delay: calc(var(--d, 0) * 80ms);
 }
-html[data-js] [data-reveal].in {
+/* 刚启用的那一帧不要过渡：视口外元素直接隐藏，而不是花 0.9 秒淡出（下一帧才加 data-reveal-armed） */
+html[data-reveal-ready]:not([data-reveal-armed]) [data-reveal] {
+  transition: none;
+}
+html[data-reveal-ready] [data-reveal].in {
   opacity: 1;
   transform: none;
 }
-html[data-js] [data-reveal]:not(.in) .meter i.on::after,
-html[data-js] [data-reveal]:not(.in) .tl-line::after {
+html[data-reveal-ready] [data-reveal]:not(.in) .meter i.on::after,
+html[data-reveal-ready] [data-reveal]:not(.in) .tl-line::after {
   transform: scale(0);
 }
 
@@ -585,7 +590,7 @@ html[data-js] [data-reveal]:not(.in) .tl-line::after {
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
   }
-  html[data-js] [data-reveal] {
+  html[data-reveal-ready] [data-reveal] {
     opacity: 1;
     transform: none;
   }

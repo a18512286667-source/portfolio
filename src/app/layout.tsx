@@ -44,14 +44,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // data-theme / data-js 由下面的内联脚本在首帧前设置，服务端 HTML 里没有，所以忽略这一处水合差异
+    // data-theme（内联脚本）和 data-reveal-ready（ScrollEffects）都在客户端设置，服务端 HTML 里没有，所以忽略这一处水合差异
     <html lang="zh-CN" className="h-full" suppressHydrationWarning>
       <head>
-        {/* 首帧前：1) 应用手动选择的深浅色，避免闪烁（键名与 ThemeToggle 一致）
-                    2) 标记 data-js，滚动渐入动效只在有 JS 时才先隐藏内容 */}
+        {/* 首帧前应用手动选择的深浅色，避免闪烁（键名与 ThemeToggle 一致） */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.dataset.js="";try{var t=localStorage.getItem("jl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("jl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
         <link rel="alternate" type="application/rss+xml" title="Jing's Lab" href="/rss.xml" />
