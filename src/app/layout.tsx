@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   },
   description,
   keywords: ["靖淯茗", "博客", "作品集", "AI", "Web开发", "微信小程序"],
-  icons: { icon: "/avatar.svg" },
   openGraph: {
     type: "website",
     locale: "zh_CN",

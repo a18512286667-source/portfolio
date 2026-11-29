@@ -62,6 +62,16 @@ npm run og
 
 新增项目截图后，运行 `node scripts/optimize-images.mjs` 生成 WebP，并在 `src/lib/images.ts` 里登记尺寸。
 
+## 站点图标
+
+图标是蓝色圆角方块里的字母 J，形状和颜色都定义在 `src/lib/brand.json`。改完运行：
+
+```bash
+npm run icons
+```
+
+会重新生成浏览器图标（`src/app/icon.svg`、`favicon.ico`）、iPhone 主屏幕图标（`apple-icon.png`）和安卓图标（`public/icon-*.png`）。导航左上角的标志直接读同一份配置；分享卡片里的小图标需要再运行一次 `npm run og`。
+
 ## 本地开发
 
 ```bash

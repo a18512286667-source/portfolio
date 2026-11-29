@@ -1,5 +1,36 @@
 # HANDOFF
 
+## 2026-11-29 第七轮 · 新站点图标“J”（Claude）
+
+### 改了什么
+
+- 站长从四个方向（字母 J / 拼图块 / 菱形 / 文字页）里选了 **A · 字母 J**：苹果风的蓝色渐变圆角方块，里面是白色的 J。J 由“横 + 竖 + 圆弧钩”三段线条组成，全部是矢量路径，不依赖字体。
+  - 草稿里 J 的位置偏低约 30px（512 画布），定稿上移到几何中心附近（offset y = −10），考虑到底部的钩更重，让它略偏上一点。
+- 唯一来源 `src/lib/brand.json`：路径、线宽、偏移、渐变颜色、圆角。
+- `scripts/icons.mjs`（`npm run icons`）由它生成：
+  - `src/app/icon.svg`：矢量，Next 会自动写入 `<link rel="icon" type="image/svg+xml">`。
+  - `src/app/favicon.ico`：16/32/48，脚本自己打包成内嵌 PNG 的 ICO。
+  - `src/app/apple-icon.png`：180，满版方块，iOS 自己加圆角。
+  - `public/icon-192.png`、`icon-512.png`、`icon-maskable-512.png`（字形缩到 78%，落在安卓圆形裁切的安全区内）。
+- 新增 `src/app/manifest.ts`（`force-static`），输出 `/manifest.webmanifest`，声明名称和以上图标，`display: browser`。
+- 导航左上角的标志换成同一个 J。它读取 `brand.json`；小尺寸下线条稍微加粗，以保证清晰。
+- 分享卡片：左上角改为“图标 + Jing's Lab”，`og-images.mjs` 也读取 `brand.json`，已重新生成全部分享图。
+- 删除旧的 `public/avatar.svg`：它用文字“茗”做图标，显示效果依赖系统字体，已无任何引用。`layout.tsx` 里的 `icons` 配置也一并去掉，改用文件约定。
+- `AGENTS.md`、README 补充了图标的维护方法。
+
+### 验证结果
+
+- `npm run build` 生成 36 个页面，新增 `/icon.svg`、`/apple-icon.png`、`/manifest.webmanifest`。eslint 和 tsc 都通过。
+- 构建产物的 `<head>` 里有 manifest、favicon.ico（48x48）、icon.svg（any）、apple-touch-icon（180x180）四个标签；各文件访问返回 200，类型正确（image/x-icon、image/svg+xml、image/png、application/manifest+json）。
+- 渲染预览检查了浏览器标签（浅色/深色）、iPhone 主屏幕、安卓圆形裁切、favicon 16px 像素级效果，以及导航标志（浅色/深色）。
+- 回归测试：第三轮 23 项、第二轮 6 项、第六轮动效 14 项都通过。动效测试第一次跑时有 3 项失败（页面没有完成水合，滚动渐入没触发）；单独排查时一切正常、控制台没有错误，随后连续重跑两次都全部通过，判断是本地测试服务器的偶发问题。
+
+### 待办
+
+- [ ] 上线后用手机“添加到主屏幕”看一下实际效果。另外，浏览器会缓存 favicon，旧图标可能还会显示一段时间，强制刷新或清缓存后就会更新。
+
+---
+
 ## 2026-11-29 第六轮 · 版面对齐 + 动效与界面效果（Claude）
 
 ### 整齐

@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { CONTACTS } from "@/lib/site";
 import ThemeToggle from "@/components/ThemeToggle";
 import ScrollEffects from "@/components/ScrollEffects";
+import brand from "@/lib/brand.json";
 
 // [href, label, isPageRoute]
 const NAV_LINKS: [string, string, boolean][] = [
@@ -47,11 +48,27 @@ const FOOTER_COLUMNS: { title: string; links: [string, string, boolean?][] }[] =
   },
 ];
 
+/** 站点标志：和浏览器图标同一个“J”（形状与颜色来自 src/lib/brand.json） */
 function Logo({ size = 22 }: { size?: number }) {
+  const [tx, ty] = brand.offset;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4.5" y="4.5" width="15" height="15" rx="4" transform="rotate(45 12 12)" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="1.4" fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" className="shrink-0">
+      <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={brand.top} />
+          <stop offset="1" stopColor={brand.bottom} />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx={brand.radius} fill="url(#logo-bg)" />
+      <path
+        d={brand.glyph}
+        transform={`translate(${tx} ${ty})`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={brand.stroke + 8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

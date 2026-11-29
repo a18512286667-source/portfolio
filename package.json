@@ -10,7 +10,8 @@
     "admin": "node admin/server.mjs",
     "check:posts": "node scripts/check-posts.mjs",
     "og": "node scripts/og-images.mjs",
-    "pull:posts": "node scripts/pull-posts.mjs"
+    "pull:posts": "node scripts/pull-posts.mjs",
+    "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
