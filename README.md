@@ -44,11 +44,19 @@ tags: ["标签1", "标签2"]
 
 可选字段：`updated: "2026-07-01"`（修改过文章时填写，用于站点地图和搜索引擎）。
 
+发文前先检查一遍（文件名、字段、分类、MDX 语法等）：
+
+```bash
+npm run check:posts
+```
+
 发文后建议在 Mac 上运行一次，生成这篇文章的分享卡片图（依赖苹方字体），并把 `public/og/` 下的新图片一起提交：
 
 ```bash
-node scripts/og-images.mjs
+npm run og
 ```
+
+让 AI 帮忙发文时，它会按 `docs/blog-publishing.md` 的流程来做（`AGENTS.md` 里有指引）。
 
 没运行也不影响构建，分享时会自动用全站的分享图。
 

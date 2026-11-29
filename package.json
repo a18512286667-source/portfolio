@@ -7,7 +7,9 @@
     "build": "next build && node scripts/postbuild.mjs",
     "start": "next start",
     "lint": "eslint",
-    "admin": "node admin/server.mjs"
+    "admin": "node admin/server.mjs",
+    "check:posts": "node scripts/check-posts.mjs",
+    "og": "node scripts/og-images.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

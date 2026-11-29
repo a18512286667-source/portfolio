@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE, SKILLS, PROJECTS, CONTACTS, RESUME, type SkillLevel } from "@/lib/site";
+import { SITE, SKILLS, PROJECTS, CONTACTS, RESUME, SERVERS, type SkillLevel } from "@/lib/site";
 import { getAllPosts } from "@/lib/posts";
 import { formatDate } from "@/lib/utils";
 import PrintButton from "@/components/PrintButton";
@@ -29,6 +29,10 @@ export default function ResumePage() {
   const posts = getAllPosts().slice(0, 3);
   const projects = PROJECTS.filter((p) => p.name !== "本站 Jing's Lab");
   const site = PROJECTS.find((p) => p.name === "本站 Jing's Lab");
+  // 只统计已经部署了服务的服务器（预留位不算）
+  const liveServers = SERVERS.filter((s) => s.services.length > 0);
+  const serviceNames = ["个人网站", ...liveServers.flatMap((s) => s.services.map((x) => x.name.split(" · ")[0]))];
+  const serverCount = ["", "一", "两", "三", "四", "五"][liveServers.length] ?? String(liveServers.length);
 
   return (
     <div className="mx-auto max-w-[860px] px-5 pt-[clamp(48px,8vw,88px)] pb-[clamp(72px,10vw,112px)] print:max-w-none print:p-0">
@@ -110,7 +114,7 @@ export default function ResumePage() {
       {site && (
         <Section title="自托管">
           <p className="text-[15px] leading-[1.6]">
-            独立维护一台云服务器（Ubuntu + Docker + Nginx + HTTPS），上面运行个人网站、诗云、FitPiece、图床、Twikoo 评论和博客管理后台。
+            独立维护{serverCount}台云服务器（Docker + Nginx + HTTPS），上面运行{serviceNames.join("、")}。
           </p>
           <p className="mt-1 text-[14px] text-muted">本站技术：{site.tech.join("、")}</p>
         </Section>
