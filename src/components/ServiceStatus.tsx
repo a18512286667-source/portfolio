@@ -5,8 +5,11 @@ import { useEffect, useState } from "react";
 type Status = { state: "checking" } | { state: "up"; ms: number } | { state: "down" };
 
 /**
- * 在访客浏览器里实际请求一次服务地址：能连上就算“可以访问”。
- * 用 no-cors 只判断网络是否可达，拿不到 HTTP 状态码；8 秒超时算无法访问。
+ * 在访客浏览器里实际请求一次服务地址，显示“收到响应 / 无响应”。
+ * 跨域请求用的是 no-cors，只能知道服务器有没有回话，拿不到 HTTP 状态码，
+ * 所以服务返回 404、500 也会显示“收到响应”——文案刻意不说“正常”或“可以访问”。
+ * 要判断服务是否真的正常，需要服务端提供允许跨域、能读到状态码的健康检查接口。
+ * 8 秒内没回应算“无响应”。
  */
 export default function ServiceStatus({ href }: { href: string }) {
   const [status, setStatus] = useState<Status>({ state: "checking" });
@@ -30,7 +33,7 @@ export default function ServiceStatus({ href }: { href: string }) {
   const dot =
     status.state === "up" ? "bg-ok" : status.state === "down" ? "bg-bad" : "bg-faint animate-pulse";
   const text =
-    status.state === "up" ? `可以访问 · ${status.ms}ms` : status.state === "down" ? "无法访问" : "检测中…";
+    status.state === "up" ? `收到响应 · ${status.ms}ms` : status.state === "down" ? "无响应" : "检测中…";
 
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] text-muted" role="status">

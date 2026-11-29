@@ -3,8 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "==> 拉取服务器上的最新文章..."
-rsync -az tencent:~/portfolio/content/posts/ content/posts/
+echo "==> 合并服务器上的文章（只改了一边的自动合并；两边都改过会停下，见 docs/blog-publishing.md）..."
+node scripts/pull-posts.mjs
 
 echo "==> 构建站点..."
 npm run build
@@ -20,6 +20,10 @@ ssh tencent 'find ~/www/blog -path ~/www/blog/.well-known -prune -o -type d -exe
 echo "==> 同步源码到服务器..."
 rsync -az --delete \
   --exclude='.next' --exclude='node_modules' --exclude='out' --exclude='.git' \
+  --exclude='.deploy-backup' --exclude='.deploy-state' \
   . tencent:~/portfolio/
+
+# 本地文章已上传，现在本地 = 服务器，记下同步基线（下次判断“谁改过”用）
+node scripts/pull-posts.mjs --record
 
 echo "==> 发布完成: https://fitpiece.top/"

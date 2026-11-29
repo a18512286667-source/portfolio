@@ -9,7 +9,8 @@
     "lint": "eslint",
     "admin": "node admin/server.mjs",
     "check:posts": "node scripts/check-posts.mjs",
-    "og": "node scripts/og-images.mjs"
+    "og": "node scripts/og-images.mjs",
+    "pull:posts": "node scripts/pull-posts.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

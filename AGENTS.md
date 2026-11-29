@@ -20,7 +20,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 **发文章之前必须先读 [`docs/blog-publishing.md`](docs/blog-publishing.md)**，按里面的步骤做。最短流程：
 
-1. `rsync -az tencent:~/portfolio/content/posts/ content/posts/`（同步服务器上的文章）
+1. `npm run pull:posts`（同步服务器上的文章；两边都改过会报冲突，交给站长）
 2. 新建 `content/posts/<小写-连字符-文件名>.mdx`，按模板写 front matter 和正文
 3. `npm run check:posts content/posts/<文件名>.mdx` → `npm run og`（Mac）→ `npm run build`
 4. 提交，等站长同意后 `./deploy.sh`
@@ -38,6 +38,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | `scripts/og-images.mjs` | 生成分享卡片图（`npm run og`，需 macOS） |
 | `scripts/optimize-images.mjs` | 截图转 WebP |
 | `scripts/postbuild.mjs` | 构建后生成 RSS 与站点地图 |
+| `scripts/pull-posts.mjs` | 和服务器同步文章（`npm run pull:posts`，`deploy.sh` 也用它） |
 | `admin/` | 网页版发文后台（跑在服务器上，站长用） |
 | `deploy.sh` | 一键部署（在站长电脑上运行） |
 

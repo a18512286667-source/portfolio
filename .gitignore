@@ -45,3 +45,7 @@ admin/.password
 
 # local development configuration
 .claude/
+
+# deploy.sh / scripts/pull-posts.mjs：被替换的文章备份、每台电脑自己的同步基线
+/.deploy-backup/
+/.deploy-state/
