@@ -14,15 +14,10 @@ export default function BlogPage() {
   });
   return (
     <>
-      <header className="px-5 pt-[clamp(64px,10vw,112px)] pb-10 text-center">
-        <p className="text-[19px] sm:text-[21px] font-semibold text-muted">博客 · {posts.length} 篇文章</p>
-        <h1 className="mx-auto mt-2 max-w-[820px] text-[clamp(40px,7vw,80px)] font-semibold leading-[1.05] tracking-[-.035em]">
-          记录每一次
-          <br />
-          折腾与思考。
-        </h1>
-        <p className="mx-auto mt-5 max-w-[560px] text-[19px] sm:text-[21px] leading-[1.45] text-muted">
-          写下来才算真的懂。记给未来的自己，也分享给同路的你。
+      <header className="mx-auto max-w-[980px] px-5 pt-[clamp(56px,9vw,96px)] pb-10">
+        <h1 className="text-[clamp(40px,6vw,64px)] font-semibold leading-[1.1] tracking-[-.03em]">博客</h1>
+        <p className="mt-4 max-w-[600px] text-[17px] sm:text-[19px] leading-[1.6] text-muted">
+          {posts.length} 篇。主要是做项目时踩的坑和课上的笔记，偶尔写点别的。
         </p>
       </header>
       <BlogList posts={posts} />

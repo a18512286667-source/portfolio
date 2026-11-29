@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig } from "framer-motion";
 import clsx from "clsx";
 import { CONTACTS } from "@/lib/site";
 
@@ -59,12 +58,28 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === pathname;
   const closeMenu = () => setMenuPath(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // 菜单打开时锁定滚动
+  // 菜单打开时：锁定滚动；Esc 关闭并把焦点还给菜单按钮；窗口变宽到桌面布局时自动关闭
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuPath(null);
+        menuButtonRef.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onWide = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuPath(null);
+    };
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onWide);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onWide);
     };
   }, [menuOpen]);
 
@@ -81,10 +96,12 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
+      {/* 「回到顶部」的锚点：放在普通文档流里，导航是吸顶的不能当锚点 */}
+      <div id="top" aria-hidden="true" />
+
       {/* ── NAV ── */}
       <nav
-        id="top"
         className={clsx(
           "sticky top-0 z-50 glass-nav border-b border-line/60",
           menuOpen && "!bg-background"
@@ -104,9 +121,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <button
+            ref={menuButtonRef}
             className="md:hidden -mr-2 grid h-11 w-11 place-items-center text-foreground/80"
             aria-label={menuOpen ? "关闭菜单" : "打开菜单"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
             onClick={() => setMenuPath(menuOpen ? null : pathname)}
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -122,7 +141,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
       {/* 移动端全屏菜单 */}
       {menuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-12 bottom-0 z-40 bg-background px-8 pt-6 overflow-y-auto">
+        <div id="mobile-menu" className="md:hidden fixed inset-x-0 top-12 bottom-0 z-40 bg-background px-8 pt-6 overflow-y-auto">
           <div className="flex flex-col">
             {NAV_LINKS.map((l) => navItem(l, "py-2.5 text-[28px] font-semibold tracking-[-.02em]"))}
             <Link href="/#contact" onClick={closeMenu} className="py-2.5 text-[28px] font-semibold tracking-[-.02em] text-link">
@@ -139,7 +158,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <footer className="bg-section text-[12px] text-muted">
         <div className="mx-auto max-w-[1024px] px-4 sm:px-6 pt-10 pb-8">
           <p className="pb-6 border-b border-line leading-relaxed">
-            Jing&apos;s Lab 是靖淯茗的个人站点：博客、作品集与成长记录。全部服务自托管于 fitpiece.top。
+            Jing&apos;s Lab，靖淯茗的个人网站。站点和其他服务都跑在 fitpiece.top 这台服务器上。
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-6 gap-x-8 py-6 border-b border-line">
             {FOOTER_COLUMNS.map((col) => (
@@ -169,11 +188,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-5">
-            <span>Copyright © {new Date().getFullYear()} 靖淯茗。保留所有权利。</span>
+            <span>© 2026 靖淯茗</span>
             <a href="#top" className="hover:text-foreground hover:underline">回到顶部</a>
           </div>
         </div>
       </footer>
-    </MotionConfig>
+    </>
   );
 }

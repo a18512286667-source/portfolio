@@ -158,12 +158,6 @@ h3 {
   box-shadow: var(--tile-shadow);
 }
 
-.text-gradient {
-  background: linear-gradient(90deg, #0071e3 0%, #7d5cf5 50%, #e8467c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 @media (prefers-reduced-motion: reduce) {
   html {

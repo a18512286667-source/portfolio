@@ -73,7 +73,7 @@ export default async function PostPage({
 
           {/* 标题区 */}
           <header className="mb-10">
-            <p className="text-[14px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]">{post.category}</p>
+            <p className="text-[14px] text-muted">{post.category}</p>
             <h1 className="mt-2 text-[clamp(34px,5.5vw,52px)] font-semibold leading-[1.1] tracking-[-.03em]">
               {post.title}
             </h1>
@@ -136,7 +136,7 @@ export default async function PostPage({
             <div>
               <p className="text-[17px] font-semibold">靖淯茗</p>
               <p className="mt-0.5 text-[15px] leading-relaxed text-muted">
-                计算机专业在读，在 AI / Web / 数据库之间折腾。Build · Learn · Share。
+                计算机专业在读，正在找实习。这个博客主要记录做项目时遇到的问题。
               </p>
             </div>
           </div>
