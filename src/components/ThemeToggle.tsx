@@ -46,12 +46,20 @@ export default function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => apply(next)}
+      onClick={() => {
+        // 支持 View Transitions 的浏览器整页淡入淡出；不支持或开启“减少动态效果”时直接切换。
+        // 下一个主题在真正切换时再读取：过渡回调晚一帧执行，连点时才能依次切换，而不是重复同一步。
+        const step = () => apply(NEXT[read()]);
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (doc.startViewTransition && !reduce) doc.startViewTransition(step);
+        else step();
+      }}
       className={className}
       aria-label={`外观：${LABEL[theme]}。点击切换为${LABEL[next]}`}
       title={`外观：${LABEL[theme]}`}
     >
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+      <svg className="transition-transform duration-500 ease-out hover:rotate-45" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
         {theme === "light" && (
           <>
             <circle cx="12" cy="12" r="4.2" />

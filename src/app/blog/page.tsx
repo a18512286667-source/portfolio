@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getAllPosts, toPlainText } from "@/lib/posts";
 import BlogList from "./BlogList";
+import { PageHeader } from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "博客",
@@ -13,12 +14,9 @@ export default function BlogPage() {
   const posts = getAllPosts().map(({ content, ...meta }) => ({ ...meta, text: toPlainText(content) }));
   return (
     <>
-      <header className="mx-auto max-w-[980px] px-5 pt-[clamp(56px,9vw,96px)] pb-10">
-        <h1 className="text-[clamp(40px,6vw,64px)] font-semibold leading-[1.1] tracking-[-.03em]">博客</h1>
-        <p className="mt-4 max-w-[600px] text-[17px] sm:text-[19px] leading-[1.6] text-muted">
-          {posts.length} 篇。主要是做项目时踩的坑和课上的笔记，偶尔写点别的。
-        </p>
-      </header>
+      <div className="wrap">
+        <PageHeader title="博客" lead={`${posts.length} 篇。主要是做项目时踩的坑和课上的笔记，偶尔写点别的。`} />
+      </div>
       <BlogList posts={posts} />
     </>
   );
