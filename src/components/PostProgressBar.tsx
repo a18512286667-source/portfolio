@@ -29,7 +29,7 @@ export default function PostProgressBar() {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[100] h-[2px] bg-transparent">
+    <div className="fixed top-12 left-0 right-0 z-[60] h-[2px] bg-transparent">
       <div
         ref={barRef}
         className="h-full bg-primary transition-none origin-left"

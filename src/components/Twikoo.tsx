@@ -33,8 +33,8 @@ export default function Twikoo() {
   }, []);
 
   return (
-    <section className="mt-16 pt-8 border-t border-line">
-      <h2 className="text-lg font-bold mb-5">评论</h2>
+    <section className="mt-16 pt-10 border-t border-line">
+      <h2 className="text-[24px] font-semibold tracking-[-.02em] mb-6">评论</h2>
       <div id="tcomment" />
     </section>
   );

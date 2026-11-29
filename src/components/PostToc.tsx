@@ -29,9 +29,9 @@ export default function PostToc({ items }: { items: TocItem[] }) {
   if (items.length < 2) return null;
 
   return (
-    <nav className="sticky top-24 text-sm">
-      <p className="font-mono text-xs text-muted mb-4 uppercase tracking-wider">目录</p>
-      <ul className="space-y-1 border-l border-line">
+    <nav className="sticky top-20 text-[13px]" aria-label="目录">
+      <p className="mb-3 text-[12px] font-semibold text-muted">本文目录</p>
+      <ul className="space-y-0.5">
         {items.map((item) => {
           const active = activeId === item.id;
           return (
@@ -39,15 +39,12 @@ export default function PostToc({ items }: { items: TocItem[] }) {
               <a
                 href={`#${item.id}`}
                 className={[
-                  item.level === 3 ? "pl-7" : "pl-4",
-                  "block py-1 text-xs leading-snug transition-all duration-200",
+                  item.level === 3 ? "pl-6" : "pl-3",
+                  "block border-l-2 py-1.5 leading-snug transition-colors",
                   active
-                    ? "text-primary border-l-2 border-primary -ml-px pl-[calc(theme(spacing.4)-1px)]"
-                    : "text-muted hover:text-foreground",
-                  item.level === 3 && active ? "pl-[calc(theme(spacing.7)-1px)]" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
+                    ? "border-primary text-foreground font-medium"
+                    : "border-transparent text-muted hover:text-foreground",
+                ].join(" ")}
               >
                 {item.text}
               </a>

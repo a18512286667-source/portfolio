@@ -62,55 +62,47 @@ export default async function PostPage({
     <>
       <PostProgressBar />
 
-      <div className="mx-auto max-w-6xl px-5 pt-16 pb-24 flex gap-14">
-        {/* Article */}
-        <article className="min-w-0 flex-1 max-w-3xl mx-auto">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs font-mono text-faint mb-8">
-            <span className="text-faint">~/jing/lab</span>
-            <span>/</span>
-            <Link href="/blog/" className="hover:text-accent transition-colors">
-              blog
-            </Link>
-            <span>/</span>
-            <span className="text-accent">{post.category}</span>
-          </div>
+      <div className="mx-auto flex max-w-[1120px] gap-14 px-5 pt-[clamp(40px,7vw,80px)] pb-24">
+        <article className="mx-auto min-w-0 max-w-[720px] flex-1">
+          {/* 面包屑 */}
+          <nav className="mb-8 flex items-center gap-1.5 text-[13px] text-muted" aria-label="面包屑">
+            <Link href="/blog/" className="hover:text-foreground hover:underline">博客</Link>
+            <span className="text-faint">›</span>
+            <span>{post.category}</span>
+          </nav>
 
-          {/* Header */}
-          <header className="mb-12">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-accent px-2.5 py-1 rounded-full border border-accent/30 mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent [animation:jl-pulse_2s_infinite]" />
-              {post.category}
-            </span>
-            <h1 className="text-[clamp(34px,5vw,56px)] font-bold leading-[1.08] tracking-[-.025em] mb-6">
+          {/* 标题区 */}
+          <header className="mb-10">
+            <p className="text-[14px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]">{post.category}</p>
+            <h1 className="mt-2 text-[clamp(34px,5.5vw,52px)] font-semibold leading-[1.1] tracking-[-.03em]">
               {post.title}
             </h1>
-            <p className="text-muted text-lg leading-[1.7] mb-7">{post.summary}</p>
-            <div className="flex items-center gap-3 py-[18px] border-y border-line">
-              <span className="grid place-items-center w-[30px] h-[30px] rounded-full border border-accent/40 text-accent text-sm font-semibold shrink-0">
-                靖
-              </span>
-              <span className="text-sm text-foreground">靖淯茗</span>
-              <span className="text-line">·</span>
-              <span className="text-sm text-faint font-mono">{formatDate(post.date)}</span>
-              <span className="text-line">·</span>
-              <span className="text-sm text-faint font-mono">{post.readingMinutes} 分钟阅读</span>
+            <p className="mt-5 text-[19px] sm:text-[21px] leading-[1.5] text-muted">{post.summary}</p>
+            <div className="mt-7 flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/avatar.jpg" alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+              <div className="text-[14px] leading-tight">
+                <p className="font-semibold">靖淯茗</p>
+                <p className="mt-0.5 text-muted">
+                  {formatDate(post.date)} · {post.readingMinutes} 分钟阅读
+                </p>
+              </div>
             </div>
           </header>
 
-          {/* Cover */}
+          {/* 封面 */}
           {POST_COVERS[post.slug] && (
-            <div className="aspect-[16/8] rounded-[14px] overflow-hidden border border-line mb-12">
+            <div className="mb-12 aspect-[16/9] overflow-hidden rounded-[20px] bg-tile">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={POST_COVERS[post.slug]}
                 alt={post.title}
-                className="w-full h-full object-cover object-top"
+                className="h-full w-full object-cover object-top"
               />
             </div>
           )}
 
-          {/* Content */}
+          {/* 正文 */}
           <div className="prose">
             <MDXRemote
               source={post.content}
@@ -126,61 +118,51 @@ export default async function PostPage({
             />
           </div>
 
-          {/* Tags */}
+          {/* 标签 */}
           {post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-12">
+            <div className="mt-12 flex flex-wrap gap-2">
               {post.tags.map((t) => (
-                <span
-                  key={t}
-                  className="font-mono text-xs px-3 py-1 rounded-full border border-line text-muted"
-                >
-                  #{t}
+                <span key={t} className="rounded-full bg-tile px-3.5 py-1.5 text-[13px] text-muted">
+                  {t}
                 </span>
               ))}
             </div>
           )}
 
-          {/* Author card */}
-          <div className="mt-10 flex items-center gap-4 rounded-[14px] border border-line bg-surface p-[22px]">
-            <span className="grid place-items-center w-12 h-12 rounded-full border border-accent/40 text-accent text-lg font-semibold shrink-0">
-              靖
-            </span>
+          {/* 作者卡 */}
+          <div className="mt-10 flex items-center gap-4 rounded-[20px] bg-tile p-6">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/avatar.jpg" alt="" className="h-14 w-14 shrink-0 rounded-full object-cover" />
             <div>
-              <p className="font-semibold">靖淯茗</p>
-              <p className="text-muted text-sm leading-relaxed mt-0.5">
+              <p className="text-[17px] font-semibold">靖淯茗</p>
+              <p className="mt-0.5 text-[15px] leading-relaxed text-muted">
                 计算机专业在读，在 AI / Web / 数据库之间折腾。Build · Learn · Share。
               </p>
             </div>
           </div>
 
-          {/* Prev / Next */}
+          {/* 上一篇 / 下一篇 */}
           {(prev || next) && (
-            <nav className="mt-10 pt-8 border-t border-line grid grid-cols-2 gap-4">
+            <nav className="mt-6 grid gap-4 sm:grid-cols-2" aria-label="更多文章">
               {prev ? (
                 <Link
                   href={`/blog/${prev.slug}/`}
-                  className="group rounded-xl border border-line bg-surface p-5 transition-all hover:border-accent/40"
+                  className="group rounded-[20px] bg-tile p-6 transition-colors hover:bg-[color-mix(in_srgb,var(--tile)_85%,var(--foreground))]"
                 >
-                  <p className="text-xs text-faint font-mono mb-2">← 上一篇</p>
-                  <p className="text-sm font-medium group-hover:text-accent transition-colors leading-snug">
-                    {prev.title}
-                  </p>
+                  <p className="text-[13px] text-muted">上一篇</p>
+                  <p className="mt-1.5 text-[17px] font-semibold leading-snug">{prev.title}</p>
                 </Link>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
-              {next ? (
+              {next && (
                 <Link
                   href={`/blog/${next.slug}/`}
-                  className="group rounded-xl border border-line bg-surface p-5 text-right transition-all hover:border-accent/40"
+                  className="group rounded-[20px] bg-tile p-6 sm:text-right transition-colors hover:bg-[color-mix(in_srgb,var(--tile)_85%,var(--foreground))]"
                 >
-                  <p className="text-xs text-faint font-mono mb-2">下一篇 →</p>
-                  <p className="text-sm font-medium group-hover:text-accent transition-colors leading-snug">
-                    {next.title}
-                  </p>
+                  <p className="text-[13px] text-muted">下一篇</p>
+                  <p className="mt-1.5 text-[17px] font-semibold leading-snug">{next.title}</p>
                 </Link>
-              ) : (
-                <div />
               )}
             </nav>
           )}
@@ -188,9 +170,9 @@ export default async function PostPage({
           <Twikoo />
         </article>
 
-        {/* TOC sidebar */}
+        {/* 目录 */}
         {toc.length > 1 && (
-          <aside className="hidden lg:block w-52 shrink-0">
+          <aside className="hidden w-52 shrink-0 lg:block">
             <PostToc items={toc} />
           </aside>
         )}

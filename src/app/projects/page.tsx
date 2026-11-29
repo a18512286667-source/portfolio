@@ -1,51 +1,43 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PROJECTS } from "@/lib/site";
+import { PROJECT_CATEGORY, PROJECT_COVER, ProjectPlaceholder } from "@/components/projectMeta";
 
 export const metadata: Metadata = {
   title: "项目",
   description: "项目作品集",
 };
 
-const HATCH =
-  "repeating-linear-gradient(135deg, rgba(56,232,176,.07) 0 11px, transparent 11px 22px)";
-
-const CATEGORY: Record<string, string> = {
-  "AI 聊天回忆馆": "AI",
-  "FitPiece 拼图游戏": "WEB",
-  "诗云 · 中华诗词星图": "VIZ",
-  "本站 Jing's Lab": "WEB",
-  "学生管理系统": "DB",
-};
-
-const COVER: Record<string, string> = {
-  "诗云 · 中华诗词星图": "/projects/shiyun.png",
-  "本站 Jing's Lab": "/projects/jingslab.png",
-  "FitPiece 拼图游戏": "/projects/fitpiece.png",
-};
-
-function ProjectCardShell({
-  href,
-  className,
-  children,
-}: {
-  href?: string;
-  className: string;
-  children: ReactNode;
-}) {
-  if (!href) {
-    return <div className={className}>{children}</div>;
-  }
-
+function CardShell({ href, className, children }: { href?: string; className: string; children: ReactNode }) {
+  if (!href) return <div className={className}>{children}</div>;
+  const external = href.startsWith("http");
   return (
     <a
       href={href}
-      target={href.startsWith("http") ? "_blank" : undefined}
-      rel={href.startsWith("http") ? "noreferrer" : undefined}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
       className={className}
     >
       {children}
     </a>
+  );
+}
+
+function Cover({ name, className }: { name: string; className?: string }) {
+  return (
+    <div className={`relative overflow-hidden ${className ?? ""}`}>
+      {PROJECT_COVER[name] ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={PROJECT_COVER[name]}
+          alt={name}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <ProjectPlaceholder name={name} />
+      )}
+    </div>
   );
 }
 
@@ -55,141 +47,61 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <header className="mx-auto max-w-[1200px] px-5 sm:px-[clamp(20px,5vw,52px)] pt-[clamp(110px,15vh,150px)] pb-2">
-        <div className="flex items-end justify-between gap-8 flex-wrap">
-          <div>
-            <p className="font-mono text-[13px] tracking-[.22em] text-accent mb-5">// 项目</p>
-            <h1 className="text-[clamp(42px,6.5vw,88px)] font-bold tracking-[-.035em] leading-[.96]">
-              把想法<br />做成东西
-            </h1>
-            <p className="text-muted text-[17px] mt-6 max-w-[480px] leading-relaxed">
-              从一个念头到能跑起来的产品。每个项目都是一次从 0 到 1 的完整折腾。
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <div className="font-mono text-[11px] text-faint mb-1.5">TOTAL</div>
-            <div className="text-[clamp(48px,6vw,80px)] font-bold tracking-[-.04em] leading-none">
-              {PROJECTS.length}
-            </div>
-            <div className="font-mono text-[11px] text-faint mt-1">个项目</div>
-          </div>
-        </div>
+      <header className="px-5 pt-[clamp(64px,10vw,112px)] pb-12 text-center">
+        <p className="text-[19px] sm:text-[21px] font-semibold text-muted">项目 · {PROJECTS.length} 个作品</p>
+        <h1 className="mx-auto mt-2 max-w-[820px] text-[clamp(40px,7vw,80px)] font-semibold leading-[1.05] tracking-[-.035em]">
+          把想法做成东西。
+        </h1>
+        <p className="mx-auto mt-5 max-w-[560px] text-[19px] sm:text-[21px] leading-[1.45] text-muted">
+          从一个念头到能跑起来的产品。每个项目都是一次从 0 到 1 的完整折腾。
+        </p>
       </header>
 
-      <div className="relative z-[2] mx-auto max-w-[1200px] px-5 sm:px-[clamp(20px,5vw,52px)] pb-20">
-        {/* Featured */}
-        <ProjectCardShell
+      <div className="mx-auto max-w-[1024px] px-5 pb-[clamp(80px,10vw,120px)]">
+        {/* 头条项目 */}
+        <CardShell
           href={featured.preview}
-          className="group grid md:grid-cols-2 gap-[clamp(24px,4vw,52px)] items-center border-b border-line py-12"
+          className="group tile tile-hover bg-tile grid items-stretch md:grid-cols-2"
         >
-          <div>
-            <div className="flex items-center gap-2.5 mb-[18px]">
-              <span className="font-mono text-[10px] text-accent px-2.5 py-1 rounded-md border border-accent/35 tracking-[.1em]">
-                {CATEGORY[featured.name] ?? "WEB"}
-              </span>
-              <span className="font-mono text-[10px] text-faint tracking-[.08em]">FEATURED</span>
-              <span className="font-mono text-[10px] text-faint">&apos;26</span>
-            </div>
-            <h2 className="text-[clamp(28px,3.8vw,50px)] font-bold tracking-[-.025em] leading-[1.06] mb-3.5 group-hover:text-accent transition-colors">
+          <div className="flex flex-col justify-center p-8 sm:p-11">
+            <p className="text-[12px] font-semibold text-[#bf4800] dark:text-[#ff9f0a]">
+              精选 · {PROJECT_CATEGORY[featured.name] ?? "Web"}
+            </p>
+            <h2 className="mt-2 text-[32px] sm:text-[40px] font-semibold leading-[1.1] tracking-[-.03em]">
               {featured.name}
             </h2>
-            <p className="text-muted text-base leading-[1.7] max-w-[420px] mb-5">{featured.desc}</p>
-            <div className="flex flex-wrap gap-2 mb-[22px]">
-              {featured.tech.map((t) => (
-                <span
-                  key={t}
-                  className="font-mono text-[11.5px] text-muted px-2.5 py-[5px] border border-line rounded-md"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-            {featured.preview && (
-              <span className="font-mono text-xs text-accent">查看项目 →</span>
-            )}
+            <p className="mt-3 text-[17px] leading-[1.55] text-muted">{featured.desc}</p>
+            <p className="mt-5 text-[14px] text-faint">{featured.tech.join(" · ")}</p>
+            {featured.preview && <span className="link-more mt-4 text-[17px]">访问项目</span>}
           </div>
-          <div
-            className="aspect-[4/3] rounded-[14px] overflow-hidden border border-line grid place-items-center relative"
-            style={COVER[featured.name] ? undefined : { backgroundImage: HATCH }}
-          >
-            {COVER[featured.name] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={COVER[featured.name]}
-                alt={featured.name}
-                className="absolute inset-0 w-full h-full object-cover object-top"
-              />
-            ) : (
-              <>
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, color-mix(in srgb, #38e8b0 18%, transparent), transparent 55%)",
-                  }}
-                />
-                <span className="font-mono text-[11px] text-faint relative">[ 项目截图 ]</span>
-              </>
-            )}
-          </div>
-        </ProjectCardShell>
+          <Cover name={featured.name} className="aspect-[16/10] md:aspect-auto md:min-h-[380px]" />
+        </CardShell>
 
-        {/* Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-[18px] pt-12">
+        {/* 其余项目 */}
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((p) => (
-            <ProjectCardShell
+            <CardShell
               key={p.name}
               href={p.preview}
-              className="group rounded-[14px] border border-line bg-surface overflow-hidden block transition-all duration-300 hover:border-accent/50 hover:-translate-y-[5px]"
+              className={`group tile bg-tile flex flex-col ${p.preview ? "tile-hover" : ""}`}
             >
-              <div
-                className="relative aspect-[16/9] grid place-items-center border-b border-line overflow-hidden"
-                style={COVER[p.name] ? undefined : { backgroundImage: HATCH }}
-              >
-                {COVER[p.name] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={COVER[p.name]}
-                    alt={p.name}
-                    className="absolute inset-0 w-full h-full object-cover object-top"
-                  />
-                )}
-                <span className="absolute top-3 left-3 z-[1] font-mono text-[10px] text-accent px-2 py-[3px] border border-accent/35 rounded-[5px] bg-surface/70">
-                  {CATEGORY[p.name] ?? "WEB"}
-                </span>
-                {!COVER[p.name] && (
-                  <span className="font-mono text-[11px] text-faint">[ 项目截图 ]</span>
-                )}
+              <Cover name={p.name} className="aspect-[16/10]" />
+              <div className="flex flex-1 flex-col p-7">
+                <p className="text-[12px] font-semibold text-muted">{PROJECT_CATEGORY[p.name] ?? "Web"}</p>
+                <h3 className="mt-1.5 text-[21px] font-semibold leading-[1.25] tracking-[-.015em]">{p.name}</h3>
+                <p className="mt-2 text-[15px] leading-[1.5] text-muted line-clamp-3">{p.desc}</p>
+                <p className="mt-auto pt-5 text-[13px] text-faint">{p.tech.slice(0, 3).join(" · ")}</p>
+                {p.preview && <span className="link-more mt-3 text-[15px]">访问</span>}
               </div>
-              <div className="p-5">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-semibold text-[19px] leading-snug">{p.name}</h3>
-                  <span className="font-mono text-xs text-faint shrink-0">&apos;26</span>
-                </div>
-                <p className="text-muted text-sm leading-relaxed mb-4 line-clamp-2">{p.desc}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {p.tech.slice(0, 3).map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono text-[11px] text-muted px-2 py-[3px] border border-line rounded-[5px]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </ProjectCardShell>
+            </CardShell>
           ))}
 
-          {/* Open slot */}
-          <div className="rounded-[14px] border border-dashed border-white/10 grid place-items-center min-h-[240px] transition-colors hover:border-accent/40">
-            <div className="text-center">
-              <div className="font-mono text-2xl text-white/10 mb-2.5">+</div>
-              <div className="font-mono text-[11px] text-faint tracking-[.12em] leading-relaxed">
-                NEXT PROJECT
-                <br />
-                IN THE LAB
-              </div>
+          {/* 下一个项目 */}
+          <div className="tile grid min-h-[280px] place-items-center border border-dashed border-line p-8 text-center">
+            <div>
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-tile text-[24px] text-muted">+</div>
+              <p className="mt-4 text-[17px] font-semibold">下一个项目</p>
+              <p className="mt-1 text-[15px] text-muted">正在实验室里酝酿。</p>
             </div>
           </div>
         </div>
