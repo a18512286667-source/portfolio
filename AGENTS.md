@@ -37,6 +37,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | `scripts/check-posts.mjs` | 文章检查（`npm run check:posts`） |
 | `scripts/og-images.mjs` | 生成分享卡片图（`npm run og`，需 macOS） |
 | `scripts/optimize-images.mjs` | 截图转 WebP |
+| `src/lib/brand.json` | 站点图标“J”的形状和颜色（唯一来源，导航标志也读它） |
+| `scripts/icons.mjs` | 由 brand.json 生成全部图标（`npm run icons`） |
 | `scripts/postbuild.mjs` | 构建后生成 RSS 与站点地图 |
 | `scripts/pull-posts.mjs` | 和服务器同步文章（`npm run pull:posts`，`deploy.sh` 也用它） |
 | `admin/` | 网页版发文后台（跑在服务器上，站长用） |

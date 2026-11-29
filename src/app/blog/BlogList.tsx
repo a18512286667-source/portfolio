@@ -98,9 +98,9 @@ export default function BlogList({ posts }: { posts: SearchablePost[] }) {
   }, [category, fuse, posts, query]);
 
   return (
-    <div className="mx-auto max-w-[980px] px-5 pb-[clamp(80px,10vw,120px)]">
+    <div className="wrap pb-[clamp(80px,10vw,120px)]">
       {/* 搜索 + 分类 */}
-      <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="load-in flex flex-col gap-4 pb-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2" role="group" aria-label="文章分类">
           {[null, ...categories].map((c) => {
             const active = category === c;
@@ -158,17 +158,17 @@ export default function BlogList({ posts }: { posts: SearchablePost[] }) {
         </p>
       ) : (
         <ul className="border-t border-line">
-          {hits.map(({ post: p, snippet }) => (
-            <li key={p.slug} className="border-b border-line">
-              <Link href={`/blog/${p.slug}/`} className="group flex items-center gap-6 py-7">
+          {hits.map(({ post: p, snippet }, i) => (
+            <li key={p.slug} className="border-b border-line" data-reveal style={{ "--d": i } as React.CSSProperties}>
+              <Link href={`/blog/${p.slug}/`} className="group row-link flex items-center gap-6 py-7">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] text-muted">
+                  <p className="meta">
                     {formatDate(p.date)} · {p.category} · {p.readingMinutes} 分钟
                   </p>
-                  <h2 className="mt-1 text-[20px] sm:text-[24px] font-semibold leading-[1.3] tracking-[-.015em] group-hover:text-link">
+                  <h2 className="item-title mt-1 transition-colors group-hover:text-link">
                     {p.title}
                   </h2>
-                  <p className="mt-2 text-[15px] sm:text-[17px] leading-[1.55] text-muted line-clamp-2">{p.summary}</p>
+                  <p className="mt-1.5 text-[15px] leading-[1.55] text-muted line-clamp-2">{p.summary}</p>
                   {snippet && (
                     <p className="mt-2 rounded-[10px] bg-tile px-3 py-2 text-[14px] leading-[1.6] text-muted">
                       {snippet[0]}
@@ -179,15 +179,18 @@ export default function BlogList({ posts }: { posts: SearchablePost[] }) {
                     </p>
                   )}
                 </div>
-                {POST_COVERS[p.slug] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    {...screenshot(POST_COVERS[p.slug], "176px")}
-                    alt=""
-                    loading="lazy"
-                    className="hidden sm:block h-[110px] w-[176px] shrink-0 rounded-[14px] object-cover object-top"
-                  />
-                )}
+                {/* 缩略图位置固定（没有封面也占位），各行标题宽度一致 */}
+                <div className="hidden h-[100px] w-[160px] shrink-0 overflow-hidden rounded-[14px] bg-tile sm:block">
+                  {POST_COVERS[p.slug] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      {...screenshot(POST_COVERS[p.slug], "160px")}
+                      alt=""
+                      loading="lazy"
+                      className="zoom-img h-full w-full object-cover object-top"
+                    />
+                  )}
+                </div>
               </Link>
             </li>
           ))}

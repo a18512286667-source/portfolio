@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   },
   description,
   keywords: ["靖淯茗", "博客", "作品集", "AI", "Web开发", "微信小程序"],
-  icons: { icon: "/avatar.svg" },
   openGraph: {
     type: "website",
     locale: "zh_CN",
@@ -45,10 +44,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // data-theme 由下面的内联脚本在首帧前设置，服务端 HTML 里没有，所以忽略这一处水合差异
+    // data-theme（内联脚本）和 data-reveal-ready（ScrollEffects）都在客户端设置，服务端 HTML 里没有，所以忽略这一处水合差异
     <html lang="zh-CN" className="h-full" suppressHydrationWarning>
       <head>
-        {/* 首帧前应用用户手动选择的深浅色，避免闪烁（键名与 ThemeToggle 一致） */}
+        {/* 首帧前应用手动选择的深浅色，避免闪烁（键名与 ThemeToggle 一致） */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("jl-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,

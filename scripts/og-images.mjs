@@ -10,6 +10,18 @@ import sharp from "sharp";
 const W = 1200;
 const H = 630;
 const PAD = 88;
+
+// 站点图标（与 npm run icons 同一来源）
+const BRAND = JSON.parse(fs.readFileSync("src/lib/brand.json", "utf-8"));
+function logo(x, y, size) {
+  const k = size / 512;
+  const [tx, ty] = BRAND.offset;
+  return `<g transform="translate(${x} ${y}) scale(${k})">
+    <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BRAND.top}"/><stop offset="1" stop-color="${BRAND.bottom}"/></linearGradient></defs>
+    <rect width="512" height="512" rx="${BRAND.radius}" fill="url(#lg)"/>
+    <path d="${BRAND.glyph}" transform="translate(${tx} ${ty})" fill="none" stroke="#fff" stroke-width="${BRAND.stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+}
 const FONT = "PingFang SC, Hiragino Sans GB, sans-serif";
 
 const esc = (s) => String(s).replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -47,8 +59,9 @@ function card({ eyebrow, title, footer, titleSize = 68 }) {
   <rect width="${W}" height="${H}" fill="#ffffff"/>
   <rect x="0" y="${H - 8}" width="${W}" height="8" fill="#0071e3"/>
   <g font-family="${FONT}">
-    <text x="${PAD}" y="${PAD + 18}" font-size="28" font-weight="600" fill="#1d1d1f">Jing's Lab</text>
-    <text x="${PAD}" y="${PAD + 58}" font-size="26" fill="#6e6e73">${esc(eyebrow)}</text>
+    ${logo(PAD, PAD - 12, 40)}
+    <text x="${PAD + 54}" y="${PAD + 18}" font-size="28" font-weight="600" fill="#1d1d1f">Jing's Lab</text>
+    <text x="${PAD}" y="${PAD + 70}" font-size="26" fill="#6e6e73">${esc(eyebrow)}</text>
     ${lines
       .map(
         (l, i) =>

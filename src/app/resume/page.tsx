@@ -17,7 +17,7 @@ const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-3 border-t border-line py-8 sm:grid-cols-[120px_1fr] print:grid-cols-[96px_1fr] print:py-3">
+    <section className="grid gap-x-10 gap-y-3 border-t border-line py-8 sm:grid-cols-[120px_1fr] print:grid-cols-[96px_1fr] print:py-3" data-reveal>
       <h2 className="text-[17px] font-semibold print:text-[12pt]">{title}</h2>
       <div className="min-w-0">{children}</div>
     </section>
@@ -35,14 +35,14 @@ export default function ResumePage() {
   const serverCount = ["", "一", "两", "三", "四", "五"][liveServers.length] ?? String(liveServers.length);
 
   return (
-    <div className="mx-auto max-w-[860px] px-5 pt-[clamp(48px,8vw,88px)] pb-[clamp(72px,10vw,112px)] print:max-w-none print:p-0">
+    <div className="wrap pt-[clamp(40px,6vw,64px)] pb-[clamp(80px,10vw,120px)] print:max-w-none print:p-0">
       <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[16px] bg-tile px-5 py-4 text-[15px] text-muted">
         <span>这是网页版简历，可以直接打印，或在打印窗口里选择“存储为 PDF”。</span>
         <PrintButton className="btn-primary !min-h-[38px] !px-4 !text-[15px]">打印 / 存为 PDF</PrintButton>
       </div>
 
-      <header className="pb-8 print:pb-4">
-        <h1 className="text-[clamp(36px,5vw,48px)] font-semibold tracking-[-.03em] print:text-[24pt]">{SITE.author}</h1>
+      <header className="load-in pb-8 pt-[clamp(16px,3vw,32px)] print:p-0 print:pb-4">
+        <h1 className="page-title print:!text-[24pt]">{SITE.author}</h1>
         <p className="mt-2 text-[19px] text-muted print:text-[12pt]">求职意向：{RESUME.objective}</p>
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] print:text-[10pt]">
           {EMAIL && (

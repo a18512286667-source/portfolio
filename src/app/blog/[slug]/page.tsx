@@ -88,8 +88,9 @@ export default async function PostPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structured) }} />
       <PostProgressBar />
 
-      <div className="mx-auto flex max-w-[1120px] gap-14 px-5 pt-[clamp(40px,7vw,80px)] pb-24">
-        <article className="mx-auto min-w-0 max-w-[720px] flex-1">
+      {/* 与导航同一版心：正文 720px 靠左对齐，宽屏时目录在右侧 */}
+      <div className="wrap grid gap-14 pt-[clamp(40px,6vw,72px)] pb-24 lg:grid-cols-[minmax(0,720px)_1fr]">
+        <article className="min-w-0 max-w-[720px]">
           {/* 面包屑 */}
           <nav className="mb-8 flex items-center gap-1.5 text-[13px] text-muted" aria-label="面包屑">
             <Link href="/blog/" className="hover:text-foreground hover:underline">博客</Link>
@@ -98,9 +99,9 @@ export default async function PostPage({
           </nav>
 
           {/* 标题区 */}
-          <header className="mb-10">
+          <header className="load-in mb-10">
             <p className="text-[14px] text-muted">{post.category}</p>
-            <h1 className="mt-2 text-[clamp(34px,5.5vw,52px)] font-semibold leading-[1.1] tracking-[-.03em]">
+            <h1 className="page-title mt-2 !text-[clamp(32px,4.4vw,48px)]">
               {post.title}
             </h1>
             <p className="mt-5 text-[19px] sm:text-[21px] leading-[1.5] text-muted">{post.summary}</p>
@@ -227,7 +228,7 @@ export default async function PostPage({
 
         {/* 目录 */}
         {toc.length > 1 && (
-          <aside className="hidden w-52 shrink-0 lg:block" aria-label="文章目录">
+          <aside className="hidden lg:block lg:pl-4" aria-label="文章目录">
             <PostToc items={toc} />
           </aside>
         )}

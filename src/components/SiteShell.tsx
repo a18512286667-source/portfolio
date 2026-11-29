@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { CONTACTS } from "@/lib/site";
 import ThemeToggle from "@/components/ThemeToggle";
+import ScrollEffects from "@/components/ScrollEffects";
+import brand from "@/lib/brand.json";
 
 // [href, label, isPageRoute]
 const NAV_LINKS: [string, string, boolean][] = [
@@ -46,11 +48,27 @@ const FOOTER_COLUMNS: { title: string; links: [string, string, boolean?][] }[] =
   },
 ];
 
+/** 站点标志：和浏览器图标同一个“J”（形状与颜色来自 src/lib/brand.json） */
 function Logo({ size = 22 }: { size?: number }) {
+  const [tx, ty] = brand.offset;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4.5" y="4.5" width="15" height="15" rx="4" transform="rotate(45 12 12)" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="1.4" fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" className="shrink-0">
+      <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={brand.top} />
+          <stop offset="1" stopColor={brand.bottom} />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx={brand.radius} fill="url(#logo-bg)" />
+      <path
+        d={brand.glyph}
+        transform={`translate(${tx} ${ty})`}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={brand.stroke + 8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -62,6 +80,32 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const menuOpen = menuPath === pathname;
   const closeMenu = () => setMenuPath(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  // 滚动状态：离开顶部 → 导航出现分隔线；滚过一屏 → 显示回到顶部按钮
+  const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        setScrolled(window.scrollY > 8);
+        setShowTop(window.scrollY > window.innerHeight * 0.9);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const scrollTop = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
 
   // 菜单打开时：锁定滚动；Esc 关闭并把焦点还给菜单按钮；窗口变宽到桌面布局时自动关闭
   useEffect(() => {
@@ -88,11 +132,18 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => pathname.startsWith(href.replace(/\/$/, ""));
 
-  const navItem = ([href, label, isRoute]: [string, string, boolean], className: string) => {
+  const navItem = ([href, label, isRoute]: [string, string, boolean], className: string, i = 0) => {
     const active = isRoute && isActive(href);
     const cls = clsx(className, active ? "text-foreground" : "text-foreground/70 hover:text-foreground");
     return (
-      <Link key={href} href={href} className={cls} aria-current={active ? "page" : undefined} onClick={closeMenu}>
+      <Link
+        key={href}
+        href={href}
+        className={cls}
+        aria-current={active ? "page" : undefined}
+        onClick={closeMenu}
+        style={{ "--d": i } as React.CSSProperties}
+      >
         {label}
       </Link>
     );
@@ -107,20 +158,18 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       {/* ── NAV ── */}
       <nav
         aria-label="主导航"
-        className={clsx(
-          "sticky top-0 z-50 glass-nav border-b border-line/60",
-          menuOpen && "!bg-background"
-        )}
+        data-scrolled={scrolled || menuOpen ? "" : undefined}
+        className={clsx("sticky top-0 z-50 glass-nav", menuOpen && "!bg-background")}
       >
-        <div className="mx-auto flex h-12 max-w-[1024px] items-center justify-between px-4 sm:px-6">
+        <div className="wrap flex h-12 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-foreground/90 hover:text-foreground" aria-label="Jing's Lab 首页">
             <Logo size={20} />
             <span className="text-[15px] font-semibold tracking-[-.01em]">Jing&apos;s Lab</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-8 text-[13px]">
-            {NAV_LINKS.map((l) => navItem(l, "transition-colors"))}
-            <Link href="/#contact" className="rounded-full bg-primary px-3 py-1 text-[12px] text-white hover:opacity-90 transition-opacity">
+            {NAV_LINKS.map((l) => navItem(l, "nav-link"))}
+            <Link href="/#contact" className="rounded-full bg-primary px-3 py-1 text-[12px] text-white transition-[opacity,transform] hover:opacity-90 active:scale-95">
               联系我
             </Link>
             <ThemeToggle className="-mx-1 grid h-8 w-8 place-items-center rounded-full text-foreground/70 hover:text-foreground" />
@@ -136,13 +185,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
               aria-controls="mobile-menu"
               onClick={() => setMenuPath(menuOpen ? null : pathname)}
             >
-              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-                {menuOpen ? (
-                  <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" />
-                ) : (
-                  <path d="M2.5 6h13M2.5 12h13" />
-                )}
-              </svg>
+              <span className="burger" aria-hidden="true">
+                <i />
+                <i />
+              </span>
             </button>
           </div>
         </div>
@@ -150,10 +196,15 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
       {/* 移动端全屏菜单 */}
       {menuOpen && (
-        <div id="mobile-menu" className="md:hidden fixed inset-x-0 top-12 bottom-0 z-40 bg-background px-8 pt-6 overflow-y-auto">
-          <div className="flex flex-col">
-            {NAV_LINKS.map((l) => navItem(l, "py-2.5 text-[28px] font-semibold tracking-[-.02em]"))}
-            <Link href="/#contact" onClick={closeMenu} className="py-2.5 text-[28px] font-semibold tracking-[-.02em] text-link">
+        <div id="mobile-menu" className="menu-panel md:hidden fixed inset-x-0 top-12 bottom-0 z-40 overflow-y-auto bg-background">
+          <div className="wrap flex flex-col pt-6">
+            {NAV_LINKS.map((l, i) => navItem(l, "py-2.5 text-[28px] font-semibold tracking-[-.02em]", i))}
+            <Link
+              href="/#contact"
+              onClick={closeMenu}
+              className="py-2.5 text-[28px] font-semibold tracking-[-.02em] text-link"
+              style={{ "--d": NAV_LINKS.length } as React.CSSProperties}
+            >
               联系我
             </Link>
           </div>
@@ -164,8 +215,22 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
 
       {/* ── FOOTER ── */}
+      <ScrollEffects />
+      <button
+        type="button"
+        className="to-top glass-nav no-print"
+        data-show={showTop && !menuOpen ? "" : undefined}
+        onClick={scrollTop}
+        aria-label="回到顶部"
+        tabIndex={showTop ? 0 : -1}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+        </svg>
+      </button>
+
       <footer className="bg-section text-[12px] text-muted">
-        <div className="mx-auto max-w-[1024px] px-4 sm:px-6 pt-10 pb-8">
+        <div className="wrap pt-10 pb-8">
           <p className="pb-6 border-b border-line leading-relaxed">
             Jing&apos;s Lab，靖淯茗的个人网站。站点和其他服务都跑在 fitpiece.top 这台服务器上。
           </p>
