@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import ServiceStatus from "@/components/ServiceStatus";
 
 export const metadata: Metadata = {
   title: "实验室",
   description: "自托管服务与正在折腾的实验",
+  alternates: { canonical: "/lab/" },
 };
 
 const SERVICES = [
@@ -53,6 +55,9 @@ export default function LabPage() {
         <p className="mt-4 max-w-[600px] text-[17px] sm:text-[19px] leading-[1.6] text-muted">
           我那台云服务器上跑着的东西。系统是 Ubuntu 22.04，服务都用 Docker 部署，域名是 fitpiece.top。
         </p>
+        <p className="mt-3 text-[14px] text-muted">
+          状态是打开本页时由你的浏览器实际访问一次得到的，只代表你当前的网络能不能打开。
+        </p>
       </header>
 
       <ul className="border-t border-line">
@@ -64,11 +69,14 @@ export default function LabPage() {
               <p className="mt-2 text-[13px] text-faint">{s.tech.join(" · ")}</p>
             </div>
             {s.href ? (
-              <a href={s.href} target="_blank" rel="noreferrer" className="link-more text-[15px] sm:text-[17px]">
-                {s.href.replace(/^https:\/\//, "").replace(/\/$/, "")}
-              </a>
+              <div className="flex flex-col gap-1 sm:items-end">
+                <a href={s.href} target="_blank" rel="noreferrer" className="link-more text-[15px] sm:text-[17px]">
+                  {s.href.replace(/^https:\/\//, "").replace(/\/$/, "")}
+                </a>
+                <ServiceStatus href={s.href} />
+              </div>
             ) : (
-              <span className="text-[15px] text-faint">仅内部使用</span>
+              <span className="text-[15px] text-muted">仅内部使用</span>
             )}
           </li>
         ))}

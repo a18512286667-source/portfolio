@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { CONTACTS } from "@/lib/site";
+import ThemeToggle from "@/components/ThemeToggle";
 
 // [href, label, isPageRoute]
 const NAV_LINKS: [string, string, boolean][] = [
@@ -13,6 +14,7 @@ const NAV_LINKS: [string, string, boolean][] = [
   ["/projects/", "项目", true],
   ["/blog/", "博客", true],
   ["/lab/", "实验室", true],
+  ["/resume/", "简历", true],
 ];
 
 const EMAIL = CONTACTS.find((c) => c.name === "Email")?.href ?? "mailto:";
@@ -24,6 +26,7 @@ const FOOTER_COLUMNS: { title: string; links: [string, string, boolean?][] }[] =
       ["/projects/", "项目"],
       ["/blog/", "博客"],
       ["/lab/", "实验室"],
+      ["/resume/", "简历"],
     ],
   },
   {
@@ -99,9 +102,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     <>
       {/* 「回到顶部」的锚点：放在普通文档流里，导航是吸顶的不能当锚点 */}
       <div id="top" aria-hidden="true" />
+      <a href="#main" className="skip-link">跳到正文</a>
 
       {/* ── NAV ── */}
       <nav
+        aria-label="主导航"
         className={clsx(
           "sticky top-0 z-50 glass-nav border-b border-line/60",
           menuOpen && "!bg-background"
@@ -118,24 +123,28 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             <Link href="/#contact" className="rounded-full bg-primary px-3 py-1 text-[12px] text-white hover:opacity-90 transition-opacity">
               联系我
             </Link>
+            <ThemeToggle className="-mx-1 grid h-8 w-8 place-items-center rounded-full text-foreground/70 hover:text-foreground" />
           </div>
 
-          <button
-            ref={menuButtonRef}
-            className="md:hidden -mr-2 grid h-11 w-11 place-items-center text-foreground/80"
-            aria-label={menuOpen ? "关闭菜单" : "打开菜单"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuPath(menuOpen ? null : pathname)}
-          >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-              {menuOpen ? (
-                <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" />
-              ) : (
-                <path d="M2.5 6h13M2.5 12h13" />
-              )}
-            </svg>
-          </button>
+          <div className="md:hidden -mr-2 flex items-center">
+            <ThemeToggle className="grid h-11 w-11 place-items-center text-foreground/70" />
+            <button
+              ref={menuButtonRef}
+              className="grid h-11 w-11 place-items-center text-foreground/80"
+              aria-label={menuOpen ? "关闭菜单" : "打开菜单"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuPath(menuOpen ? null : pathname)}
+            >
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                {menuOpen ? (
+                  <path d="M3.5 3.5l11 11M14.5 3.5l-11 11" />
+                ) : (
+                  <path d="M2.5 6h13M2.5 12h13" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -152,7 +161,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* 页面内容 */}
-      <main className="flex-1">{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
 
       {/* ── FOOTER ── */}
       <footer className="bg-section text-[12px] text-muted">

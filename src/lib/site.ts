@@ -101,3 +101,16 @@ export const CONTACTS = [
   },
   { name: "微信", value: "鲤长青 · 点击查看二维码", href: "/wechat-qr.jpg" },
 ];
+
+/** 简历页（/resume）用到的补充信息；留空的字段不会显示 */
+export const RESUME = {
+  objective: "AI 应用 / Web 开发 / 数据库方向实习",
+  education: {
+    school: "", // TODO: 填写学校名称
+    major: "计算机科学",
+    degree: "本科在读",
+    period: "2024 —",
+    courses: ["数据库系统", "操作系统", "数据结构与算法"],
+  },
+  github: "https://github.com/a18512286667-source",
+};

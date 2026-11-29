@@ -42,6 +42,18 @@ tags: ["标签1", "标签2"]
 
 注意：`date` 晚于当天的文章不会发布（预留定时发布能力）。
 
+可选字段：`updated: "2026-07-01"`（修改过文章时填写，用于站点地图和搜索引擎）。
+
+发文后建议在 Mac 上运行一次，生成这篇文章的分享卡片图（依赖苹方字体），并把 `public/og/` 下的新图片一起提交：
+
+```bash
+node scripts/og-images.mjs
+```
+
+没运行也不影响构建，分享时会自动用全站的分享图。
+
+新增项目截图后，运行 `node scripts/optimize-images.mjs` 生成 WebP，并在 `src/lib/images.ts` 里登记尺寸。
+
 ## 本地开发
 
 ```bash

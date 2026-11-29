@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/posts";
-import { PROJECTS, SKILLS, TIMELINE, CONTACTS, POST_COVERS } from "@/lib/site";
+import { SITE, PROJECTS, SKILLS, TIMELINE, CONTACTS, POST_COVERS } from "@/lib/site";
+import { jsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 import { PROJECT_COVER, PROJECT_CATEGORY } from "@/components/projectMeta";
+import { screenshot, avatar } from "@/lib/images";
 
 const PROFILE: [string, string][] = [
   ["专业", "计算机科学"],
@@ -13,6 +16,28 @@ const PROFILE: [string, string][] = [
 ];
 
 const EMAIL = CONTACTS.find((c) => c.name === "Email");
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+const GITHUB = "https://github.com/a18512286667-source";
+
+const STRUCTURED = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: SITE.name, url: SITE.url, inLanguage: "zh-CN" },
+    {
+      "@type": "Person",
+      name: SITE.author,
+      url: SITE.url,
+      image: `${SITE.url}/avatar-320.webp`,
+      jobTitle: "计算机专业学生",
+      knowsAbout: ["AI 应用开发", "Web 开发", "数据库"],
+      sameAs: [GITHUB],
+    },
+  ],
+};
 
 function SectionHead({ title, more }: { title: string; more?: [string, string] }) {
   return (
@@ -35,11 +60,12 @@ export default function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED) }} />
       {/* ── 开头 ── */}
       <header className="px-5 pt-[clamp(64px,11vh,120px)] pb-[clamp(64px,10vh,104px)]">
         <div className="mx-auto max-w-[980px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/avatar.jpg" alt="靖淯茗的头像" className="h-20 w-20 rounded-full object-cover" />
+          <img {...avatar} alt="靖淯茗的头像" width={80} height={80} className="h-20 w-20 rounded-full object-cover" />
           <h1 className="mt-6 text-[clamp(44px,7vw,80px)] font-semibold leading-[1.05] tracking-[-.035em]">
             你好，我是靖淯茗
           </h1>
@@ -50,6 +76,7 @@ export default function Home() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link href="/projects/" className="btn-primary">看看项目</Link>
             <Link href="/blog/" className="link-more text-[17px]">读博客</Link>
+            <Link href="/resume/" className="link-more text-[17px]">简历</Link>
           </div>
         </div>
       </header>
@@ -123,7 +150,7 @@ export default function Home() {
                     {cover ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={cover}
+                        {...screenshot(cover, "(min-width: 768px) 320px, 100vw")}
                         alt={`${p.name} 截图`}
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
@@ -169,7 +196,7 @@ export default function Home() {
                   {POST_COVERS[post.slug] && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={POST_COVERS[post.slug]}
+                      {...screenshot(POST_COVERS[post.slug], "140px")}
                       alt=""
                       loading="lazy"
                       className="hidden sm:block h-[88px] w-[140px] shrink-0 rounded-[12px] object-cover object-top"
@@ -219,8 +246,9 @@ export default function Home() {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
             <a href={EMAIL?.href} className="btn-primary">发邮件</a>
+            <Link href="/resume/" className="link-more text-[17px]">看简历</Link>
             <a href="/wechat-qr.jpg" target="_blank" rel="noreferrer" className="link-more text-[17px]">微信二维码</a>
-            <a href="https://github.com/a18512286667-source" target="_blank" rel="noreferrer" className="link-more text-[17px]">GitHub</a>
+            <a href={GITHUB} target="_blank" rel="noreferrer" className="link-more text-[17px]">GitHub</a>
           </div>
           {EMAIL && <p className="mt-5 text-[15px] text-muted">{EMAIL.value}</p>}
         </div>

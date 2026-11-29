@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { PROJECTS } from "@/lib/site";
 import { PROJECT_CATEGORY, PROJECT_COVER } from "@/components/projectMeta";
+import { screenshot } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "项目",
   description: "项目作品集",
+  alternates: { canonical: "/projects/" },
 };
 
 export default function ProjectsPage() {
@@ -34,7 +36,7 @@ export default function ProjectsPage() {
                 <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:w-[46%] md:shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={cover}
+                    {...screenshot(cover, "(min-width: 768px) 450px, 100vw")}
                     alt={`${p.name} 截图`}
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"

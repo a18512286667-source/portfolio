@@ -17,6 +17,8 @@ const posts = fs
       title: data.title,
       date: data.date,
       summary: data.summary ?? "",
+      updated: data.updated ? String(data.updated) : undefined,
+      tags: data.tags ?? [],
     };
   })
   .filter((p) => new Date(p.date) <= new Date())
@@ -32,6 +34,7 @@ const rss = `<?xml version="1.0" encoding="UTF-8"?>
   <link>${SITE_URL}/</link>
   <description>靖淯茗的技术博客与成长记录</description>
   <language>zh-cn</language>
+  <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${posts
   .map(
     (p) => `  <item>
@@ -46,11 +49,24 @@ ${posts
 </rss>
 `;
 
-const staticPages = ["", "blog/", "projects/", "lab/"];
+const today = new Date().toISOString().slice(0, 10);
+const latest = posts[0]?.updated ?? posts[0]?.date ?? today;
+const tags = [...new Set(posts.flatMap((p) => p.tags))];
+
+const urls = [
+  { loc: "", lastmod: latest },
+  { loc: "blog/", lastmod: latest },
+  { loc: "projects/", lastmod: today },
+  { loc: "lab/", lastmod: today },
+  { loc: "resume/", lastmod: today },
+  ...posts.map((p) => ({ loc: `blog/${encodeURIComponent(p.slug)}/`, lastmod: p.updated ?? p.date })),
+  ...tags.map((t) => ({ loc: `blog/tags/${encodeURIComponent(t)}/` })),
+];
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...staticPages.map((p) => `${SITE_URL}/${p}`), ...posts.map((p) => `${SITE_URL}/blog/${encodeURIComponent(p.slug)}/`)]
-  .map((u) => `  <url><loc>${u}</loc></url>`)
+${urls
+  .map(({ loc, lastmod }) => `  <url><loc>${SITE_URL}/${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`)
   .join("\n")}
 </urlset>
 `;
