@@ -198,6 +198,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-5">
             <span>© 2026 靖淯茗</span>
+            <a href="https://beian.miit.gov.cn/" className="hover:text-foreground hover:underline">
+              津ICP备2026005852号-2
+            </a>
             <a href="#top" className="hover:text-foreground hover:underline">回到顶部</a>
           </div>
         </div>
