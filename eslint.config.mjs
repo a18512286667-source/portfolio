@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/vendor/twikoo-1.7.11/twikoo.min.js",
   ]),
 ]);
 

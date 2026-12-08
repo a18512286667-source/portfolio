@@ -318,6 +318,12 @@ export default function Home() {
       <HomeApp
         side={side}
         foot={foot}
+        legal={
+          <>
+            <span>© 2026 靖淯茗</span>
+            <a href="https://beian.miit.gov.cn/">津ICP备2026005852号-2</a>
+          </>
+        }
         tabs={[
           { id: "work", label: "项目", count: WORK.length + others.length, content: work },
           { id: "blog", label: "博客", count: posts.length, content: blog },

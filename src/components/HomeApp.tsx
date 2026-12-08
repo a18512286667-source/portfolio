@@ -25,10 +25,13 @@ const ALIAS: Record<string, string> = {
 export default function HomeApp({
   side,
   foot,
+  legal,
   tabs,
 }: {
   side: React.ReactNode;
   foot: React.ReactNode;
+  /** 内容区最底部的一行（备案号等），电脑和手机都显示 */
+  legal?: React.ReactNode;
   tabs: HomeTab[];
 }) {
   const [active, setActive] = useState(0);
@@ -207,6 +210,7 @@ export default function HomeApp({
             </section>
           ))}
         </div>
+        {legal && <footer className="home-legal">{legal}</footer>}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-const SCRIPT_SRC = "https://registry.npmmirror.com/twikoo/1.7.11/files/dist/twikoo.min.js";
+const SCRIPT_SRC = "/vendor/twikoo-1.7.11/twikoo.min.js";
 
 /**
  * Twikoo 评论：滚动到评论区附近才下载脚本（不拖慢首屏）。

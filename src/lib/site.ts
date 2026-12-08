@@ -87,6 +87,7 @@ export const TIMELINE = [
 
 /** 博客文章封面图（按 slug；缺省回退占位图） */
 export const POST_COVERS: Record<string, string> = {
+  "couple-sites-project-notes": "/blog/couple-sites-project-notes/cover.webp",
   "shiyun-poetry-cloud": "/projects/shiyun.png",
   "building-fitpiece": "/projects/fitpiece.png",
   "build-my-own-server": "/projects/lab.png",
