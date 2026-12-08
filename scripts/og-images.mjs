@@ -15,11 +15,11 @@ const PAD = 88;
 const BRAND = JSON.parse(fs.readFileSync("src/lib/brand.json", "utf-8"));
 function logo(x, y, size) {
   const k = size / 512;
-  const [tx, ty] = BRAND.offset;
+  const [cx, cy, cr] = BRAND.dot;
   return `<g transform="translate(${x} ${y}) scale(${k})">
-    <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BRAND.top}"/><stop offset="1" stop-color="${BRAND.bottom}"/></linearGradient></defs>
-    <rect width="512" height="512" rx="${BRAND.radius}" fill="url(#lg)"/>
-    <path d="${BRAND.glyph}" transform="translate(${tx} ${ty})" fill="none" stroke="#fff" stroke-width="${BRAND.stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect width="512" height="512" rx="${BRAND.radius}" fill="${BRAND.bg}"/>
+    <path d="${BRAND.wave}" fill="none" stroke="${BRAND.line}" stroke-width="${BRAND.stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${cr}" fill="${BRAND.accent}"/>
   </g>`;
 }
 const FONT = "PingFang SC, Hiragino Sans GB, sans-serif";

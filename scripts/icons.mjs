@@ -11,16 +11,14 @@ const B = JSON.parse(fs.readFileSync("src/lib/brand.json", "utf-8"));
 /** rounded：带圆角（浏览器、manifest 普通图标）；false：满版（iOS / maskable 由系统裁切）。scale：字形缩放（maskable 需要留安全区） */
 function svg({ rounded = true, scale = 1 } = {}) {
   const r = rounded ? B.radius : 0;
-  const [tx, ty] = B.offset;
-  const t = `translate(256 256) scale(${scale}) translate(-256 -256) translate(${tx} ${ty})`;
+  const [cx, cy, cr] = B.dot;
+  const t = `translate(256 256) scale(${scale}) translate(-256 -256)`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.top}"/><stop offset="1" stop-color="${B.bottom}"/></linearGradient>
-    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="${r}" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="${r}" fill="url(#hl)"/>
-  <path d="${B.glyph}" transform="${t}" fill="none" stroke="#fff" stroke-width="${B.stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="${r}" fill="${B.bg}"/>
+  <g transform="${t}">
+    <path d="${B.wave}" fill="none" stroke="${B.line}" stroke-width="${B.stroke}" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${cr}" fill="${B.accent}"/>
+  </g>
 </svg>
 `;
 }
@@ -58,7 +56,7 @@ const write = (file, data) => {
 
 const rounded = svg();
 const full = svg({ rounded: false });
-// maskable：系统可能裁成圆形，字形缩到中间 80% 安全区内
+// maskable：系统可能裁成圆形，图形缩到中间 80% 安全区内
 const maskable = svg({ rounded: false, scale: 0.78 });
 
 write("src/app/icon.svg", rounded);

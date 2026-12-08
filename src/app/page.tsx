@@ -1,28 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/posts";
-import { SITE, PROJECTS, SKILLS, TIMELINE, CONTACTS, POST_COVERS } from "@/lib/site";
+import { SITE, PROJECTS, SKILLS, TIMELINE, CONTACTS, POST_COVERS, SERVERS } from "@/lib/site";
 import { jsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 import { PROJECT_COVER, PROJECT_CATEGORY } from "@/components/projectMeta";
-import { screenshot, avatar } from "@/lib/images";
-import { SectionHead } from "@/components/PageHeader";
-
-const PROFILE: [string, string][] = [
-  ["专业", "计算机科学"],
-  ["方向", "AI · Web · 数据库"],
-  ["在做", "Jing's Lab"],
-  ["坐标", "中国"],
-  ["状态", "开放合作 / 找实习"],
-];
-
-const EMAIL = CONTACTS.find((c) => c.name === "Email");
+import { screenshot } from "@/lib/images";
+import HomeApp from "@/components/HomeApp";
+import ServerBoard, { LatencyBadge, type BoardService } from "@/components/ServerBoard";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 const GITHUB = "https://github.com/a18512286667-source";
+const EMAIL = CONTACTS.find((c) => c.name === "Email");
 
 const STRUCTURED = {
   "@context": "https://schema.org",
@@ -40,241 +32,298 @@ const STRUCTURED = {
   ],
 };
 
+const PROFILE: [string, string][] = [
+  ["专业", "计算机科学"],
+  ["方向", "AI · Web · 数据库"],
+  ["在做", "Jing's Lab"],
+  ["坐标", "中国"],
+  ["状态", "开放合作 / 找实习"],
+];
+
 const LEVEL_SCORE: Record<string, number> = { 熟练: 3, 掌握: 2, 了解: 1 };
 
-const d = (i: number) => ({ "--d": i }) as React.CSSProperties;
+/** 看板上的服务：名字和一句短说明（地址来自 SERVERS，没有公开地址的不测） */
+const BOARD_LABEL: Record<string, [string, string]> = {
+  "诗云 · 中华诗词星图": ["诗云", "诗词星图"],
+  "FitPiece 拼图": ["FitPiece", "拼图游戏"],
+  "图床": ["图床", "EasyImage"],
+  "博客管理后台": ["写作后台", "浏览器里写博客"],
+};
+const MAIN = SERVERS[0];
+const BOARD: BoardService[] = [
+  ...MAIN.services
+    .filter((s) => s.href)
+    .map((s) => ({ name: BOARD_LABEL[s.name]?.[0] ?? s.name, label: BOARD_LABEL[s.name]?.[1] ?? s.tech.join(" / "), href: s.href })),
+  { name: "本站", label: "Jing's Lab", href: `${SITE.url}/` },
+];
+
+/** 项目栏目里的三张卡 */
+const WORK = [
+  {
+    project: "诗云 · 中华诗词星图",
+    name: "诗云",
+    tag: "34 万首古诗，一片可以漫游的星空。",
+    post: "/blog/shiyun-poetry-cloud/",
+    open: "去看星空",
+  },
+  {
+    project: "FitPiece 拼图游戏",
+    name: "FitPiece",
+    tag: "上传一张图，就能玩的拼图。",
+    post: "/blog/building-fitpiece/",
+    open: "开始拼图",
+  },
+  {
+    project: "本站 Jing's Lab",
+    name: "Jing's Lab",
+    tag: "就是这个网站，从服务器到评论都自己搭。",
+    post: "/blog/build-my-own-server/",
+    open: "",
+    status: `${SITE.url}/`,
+  },
+];
+
+const isExternal = (href?: string) => !!href && href.startsWith("http");
+const k = (i: number) => ({ "--k": i }) as React.CSSProperties;
+
+function PaneHead({ title, lead, more }: { title: string; lead: string; more?: [string, string] }) {
+  return (
+    <header className="pane-head">
+      <div>
+        <h2 className="pane-title">{title}</h2>
+        <p className="pane-lead">{lead}</p>
+      </div>
+      {more && (
+        <Link href={more[0]} className="link-more">
+          {more[1]}
+        </Link>
+      )}
+    </header>
+  );
+}
 
 export default function Home() {
-  const posts = getAllPosts().slice(0, 3);
-  const featured = PROJECTS.filter((p) => p.featured);
-  // 静态导出：按构建时的年份区分“已发生”和“计划中”
-  const currentYear = String(new Date().getFullYear());
+  const posts = getAllPosts();
+  const currentYear = String(new Date().getFullYear()); // 静态导出：按构建时的年份区分“已发生”和“计划中”
+  const others = PROJECTS.filter((p) => !WORK.some((w) => w.project === p.name));
+
+  /* ── 左侧名片（手机上是页面顶部） ── */
+  const side = (
+    <>
+      <div className="side-id">
+        <div className="side-avatar">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/avatar-320.webp" alt="靖淯茗的头像" width={84} height={84} />
+        </div>
+        <div>
+          <h1 className="side-name">靖淯茗</h1>
+          <p className="side-sub">计算机专业在读，在找 AI、Web 或数据库方向的实习。</p>
+        </div>
+      </div>
+    </>
+  );
+
+  const foot = (
+    <>
+      <a href={EMAIL?.href} className="btn-primary side-cta">
+        发邮件
+      </a>
+      <div className="side-links">
+        <Link href="/resume/" className="link-more">简历</Link>
+        <a href="/wechat-qr.jpg" target="_blank" rel="noreferrer" className="link-more">微信</a>
+        <a href={GITHUB} target="_blank" rel="noreferrer" className="link-more">GitHub</a>
+      </div>
+    </>
+  );
+
+  /* ── 栏目一：项目 ── */
+  const work = (
+    <>
+      <PaneHead title="项目" lead="这些项目都部署在我自己的服务器上。" more={["/projects/", "全部项目"]} />
+      <ServerBoard domain={MAIN.domain} host={MAIN.desc} services={BOARD} />
+      <div className="pcards stagger">
+        {WORK.map((w, i) => {
+          const p = PROJECTS.find((x) => x.name === w.project);
+          const cover = PROJECT_COVER[w.project];
+          const external = isExternal(p?.preview);
+          const status = external ? p!.preview : w.status;
+          return (
+            <article key={w.name} className="pcard" style={k(i)}>
+              <div className="pcard-shot">
+                {cover && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    {...screenshot(cover, "(min-width: 1280px) 340px, (min-width: 768px) 30vw, 92vw")}
+                    alt={`${w.name} 截图`}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <p className="pcard-cat">
+                {PROJECT_CATEGORY[w.project]}
+                {status && <LatencyBadge href={status} />}
+              </p>
+              <h3 className="pcard-name">{w.name}</h3>
+              <p className="pcard-tag">{w.tag}</p>
+              <div className="pcard-links">
+                {external && (
+                  <a href={p!.preview} target="_blank" rel="noreferrer" className="link-more">
+                    {w.open}
+                  </a>
+                )}
+                <Link href={w.post} className="link-more">读复盘</Link>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {others.length > 0 && (
+        <ul className="work-more">
+          {others.map((p) => (
+            <li key={p.name}>
+              <span className="work-more-cat">{PROJECT_CATEGORY[p.name]}</span>
+              <span className="work-more-name">{p.name}</span>
+              <span className="work-more-tech">{p.tech.slice(0, 3).join(" · ")}</span>
+              {isExternal(p.preview) ? (
+                <a href={p.preview} target="_blank" rel="noreferrer" className="link-more">打开</a>
+              ) : (
+                <Link href="/projects/" className="link-more">详情</Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
+  /* ── 栏目二：博客 ── */
+  const blog = (
+    <>
+      <PaneHead title="博客" lead="做项目踩过的坑，和课上的笔记。" more={["/blog/", "全部文章"]} />
+      <ol className="post-list stagger">
+        {posts.slice(0, 6).map((post, i) => {
+          const [y, m, d] = post.date.split("-");
+          const cover = POST_COVERS[post.slug];
+          return (
+            <li key={post.slug} style={k(i)}>
+              <Link href={`/blog/${post.slug}/`} className="post-row">
+                <time dateTime={post.date} className="post-date">
+                  <b>
+                    {parseInt(m)}月{parseInt(d)}日
+                  </b>
+                  <span>{y}</span>
+                </time>
+                <div className="min-w-0">
+                  <p className="post-cat">
+                    {post.category}
+                    <span className="post-date-m"> · {formatDate(post.date)}</span>
+                  </p>
+                  <h3 className="post-title">{post.title}</h3>
+                  <p className="post-sum">{post.summary}</p>
+                </div>
+                {cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img {...screenshot(cover, "128px")} alt="" loading="lazy" className="post-thumb" />
+                ) : (
+                  <span />
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </>
+  );
+
+  /* ── 栏目三：关于（技能、时间线、联系方式都在这里） ── */
+  const about = (
+    <>
+      <PaneHead title="关于" lead="2024 年开始读计算机，现在在找实习。" more={["/resume/", "完整简历"]} />
+      <div className="about-grid">
+        <div className="about-text">
+          <p>做的东西都放在自己的服务器上，从 SSH、Docker 到 HTTPS，一步步自己搭起来。</p>
+          <p>学过数据库、操作系统和数据结构。数据库课上做过一个学生管理系统，Java 加 MySQL。</p>
+          <p>后来有了自己的云服务器，开始把做的东西放上去：诗云、FitPiece 拼图、图床、评论系统，还有这个博客。过程都记在博客里了。</p>
+        </div>
+        <dl className="about-facts">
+          {PROFILE.map(([key, v]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <h3 id="skills" className="pane-sub">技能</h3>
+      <ul className="skill-grid stagger">
+        {SKILLS.map((s, i) => {
+          const score = LEVEL_SCORE[s.level] ?? 1;
+          return (
+            <li key={s.name} className="skill" style={k(i)}>
+              <span className="skill-name">{s.name}</span>
+              <span className="skill-level">
+                <span className="meter" aria-hidden="true">
+                  {[0, 1, 2].map((n) => (
+                    <i key={n} className={n < score ? "on" : undefined} />
+                  ))}
+                </span>
+                {s.level}
+              </span>
+              <span className="skill-desc">{s.desc}</span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h3 id="path" className="pane-sub">时间线</h3>
+      <ol className="tl-cards stagger">
+        {TIMELINE.map((t, i) => {
+          const now = t.year === currentYear;
+          const done = t.year <= currentYear;
+          return (
+            <li key={t.year} className={`tl-card${now ? " ink" : ""}${done ? "" : " todo"}`} style={k(i)}>
+              <p className="tl-year">
+                {t.year}
+                {now && <span className="tl-now">现在</span>}
+                {!done && <span className="tl-plan">计划</span>}
+              </p>
+              <p className="tl-title">{t.title}</p>
+              <ul>
+                {t.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div id="contact" className="contact-card">
+        <h3>联系我</h3>
+        <p>实习机会、项目合作，或者看了哪篇文章想聊聊，都可以发邮件或加微信。</p>
+        <div className="contact-actions">
+          <a href={EMAIL?.href} className="btn-primary">发邮件</a>
+          <a href="/wechat-qr.jpg" target="_blank" rel="noreferrer" className="link-more">微信二维码</a>
+          <a href={GITHUB} target="_blank" rel="noreferrer" className="link-more">GitHub</a>
+        </div>
+        {EMAIL && <p className="contact-mail">{EMAIL.value}</p>}
+      </div>
+    </>
+  );
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(STRUCTURED) }} />
-      {/* ── 开头 ── */}
-      <header className="hero">
-        <div className="hero-glow" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="wrap load-in pt-[clamp(72px,12vh,136px)] pb-[clamp(72px,11vh,120px)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...avatar} alt="靖淯茗的头像" width={80} height={80} className="avatar-ring h-20 w-20 rounded-full object-cover" />
-          <h1 className="hero-title mt-7">你好，我是靖淯茗</h1>
-          <p className="page-lead !mt-5 sm:!text-[22px]">
-            计算机专业在读。做过一个古诗词 3D 星图、一个拼图游戏和一个接了 DeepSeek
-            的微信小程序，都部署在自己的服务器上。这里放项目和学习笔记。
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link href="/projects/" className="btn-primary">看看项目</Link>
-            <Link href="/blog/" className="link-more text-[17px]">读博客</Link>
-            <Link href="/resume/" className="link-more text-[17px]">简历</Link>
-          </div>
-        </div>
-      </header>
-
-      {/* ── 关于 ── */}
-      <section id="about" className="section scroll-mt-12 bg-section">
-        <div className="wrap grid gap-10 md:grid-cols-[1.3fr_1fr] md:items-start">
-          <div>
-            <SectionHead title="关于我" />
-            <div className="space-y-4 text-[17px] leading-[1.7] text-muted sm:text-[19px]">
-              <p data-reveal style={d(1)}>
-                2024 年开始读计算机，学过数据库、操作系统和数据结构。数据库课上做过一个学生管理系统，Java 加 MySQL。
-              </p>
-              <p data-reveal style={d(2)}>
-                后来有了自己的云服务器，开始把做的东西放上去：诗云、FitPiece 拼图、图床、评论系统，还有这个博客。从 SSH、Docker 到 HTTPS，过程都记在博客里了。
-              </p>
-              <p data-reveal style={d(3)}>现在在找实习，方向是 AI、Web 开发和数据库。</p>
-            </div>
-          </div>
-
-          <dl className="tile tile-shadow bg-tile-alt px-6 py-2 md:mt-[72px]" data-reveal style={d(2)}>
-            {PROFILE.map(([k, v], i) => (
-              <div
-                key={k}
-                className={`flex items-center justify-between gap-6 py-3.5 text-[17px] ${i > 0 ? "border-t border-line/70" : ""}`}
-              >
-                <dt className="text-muted">{k}</dt>
-                <dd className="text-right">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* ── 技能 ── */}
-      <section id="skills" className="section scroll-mt-12">
-        <div className="wrap">
-          <SectionHead title="技能" />
-          <ul className="tile bg-tile px-6 py-2 sm:px-8" data-reveal>
-            {SKILLS.map((s, i) => {
-              const score = LEVEL_SCORE[s.level] ?? 1;
-              return (
-                <li
-                  key={s.name}
-                  className={`grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 sm:grid-cols-[150px_1fr_auto] ${i > 0 ? "border-t border-line/70" : ""}`}
-                >
-                  <span className="text-[17px] font-semibold">{s.name}</span>
-                  <span className="order-3 col-span-2 text-[15px] text-muted sm:order-none sm:col-span-1">{s.desc}</span>
-                  <span className="flex items-center gap-3">
-                    <span className="meter" aria-hidden="true">
-                      {[0, 1, 2].map((k) => (
-                        <i key={k} className={k < score ? "on" : undefined} style={{ "--d": i, "--m": k } as React.CSSProperties} />
-                      ))}
-                    </span>
-                    <span className="w-8 text-[14px] text-muted">{s.level}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* ── 项目 ── */}
-      <section id="work" className="section bg-section">
-        <div className="wrap">
-          <SectionHead title="项目" more={["/projects/", "全部项目"]} />
-          <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((p, i) => {
-              const external = p.preview?.startsWith("http");
-              const cover = PROJECT_COVER[p.name];
-              return (
-                <a
-                  key={p.name}
-                  href={p.preview || undefined}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noreferrer" : undefined}
-                  className="group tile tile-hover tile-shadow bg-tile-alt flex flex-col"
-                  data-reveal
-                  style={d(i)}
-                >
-                  <div className="aspect-[16/10] overflow-hidden bg-tile">
-                    {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        {...screenshot(cover, "(min-width: 768px) 320px, 100vw")}
-                        alt={`${p.name} 截图`}
-                        loading="lazy"
-                        className="zoom-img h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      // 还没有截图：显示站点地址
-                      <div className="grid h-full place-items-center text-[15px] text-faint">
-                        {p.preview?.replace(/^https?:\/\//, "").replace(/\/$/, "") || "暂无截图"}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col p-7">
-                    <p className="meta">{PROJECT_CATEGORY[p.name] ?? "Web"}</p>
-                    <h3 className="item-title mt-1">{p.name}</h3>
-                    <p className="mt-2 text-[15px] leading-[1.55] text-muted">{p.desc}</p>
-                    <p className="mt-auto pt-5 text-[13px] text-faint">{p.tech.join(" · ")}</p>
-                    {p.preview && <span className="link-more mt-3 text-[15px]">打开</span>}
-                  </div>
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── 文章 ── */}
-      <section id="blog" className="section">
-        <div className="wrap">
-          <SectionHead title="最近写的" more={["/blog/", "全部文章"]} />
-          <ul className="border-t border-line">
-            {posts.map((post, i) => (
-              <li key={post.slug} className="border-b border-line" data-reveal style={d(i)}>
-                <Link href={`/blog/${post.slug}/`} className="group row-link flex items-center gap-5 py-6">
-                  <div className="min-w-0 flex-1">
-                    <p className="meta">
-                      {formatDate(post.date)} · {post.category}
-                    </p>
-                    <h3 className="item-title mt-1 transition-colors group-hover:text-link">{post.title}</h3>
-                    <p className="mt-1.5 text-[15px] leading-[1.55] text-muted line-clamp-2">{post.summary}</p>
-                  </div>
-                  <div className="hidden h-[88px] w-[140px] shrink-0 overflow-hidden rounded-[12px] bg-tile sm:block">
-                    {POST_COVERS[post.slug] && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        {...screenshot(POST_COVERS[post.slug], "140px")}
-                        alt=""
-                        loading="lazy"
-                        className="zoom-img h-full w-full object-cover object-top"
-                      />
-                    )}
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ── 时间线 ── */}
-      <section id="path" className="section bg-section">
-        <div className="wrap">
-          <SectionHead title="时间线" />
-          <ol className="timeline" data-reveal>
-            {TIMELINE.map((t, i) => {
-              const done = t.year <= currentYear;
-              const now = t.year === currentYear;
-              const next = TIMELINE[i + 1];
-              return (
-                <li key={t.year} className={`tl-item${done ? " done" : ""}${now ? " now" : ""}`}>
-                  <span className="tl-dot" aria-hidden="true" />
-                  {next && (
-                    <span
-                      className="tl-line"
-                      aria-hidden="true"
-                      style={{ "--fill": next.year <= currentYear ? 1 : 0, "--d": i } as React.CSSProperties}
-                    />
-                  )}
-                  <p className={`text-[40px] font-semibold leading-none tracking-[-.03em] ${done ? "" : "text-muted"}`}>
-                    {t.year}
-                  </p>
-                  <h3 className={`mt-4 text-[17px] font-semibold ${done ? "" : "text-muted"}`}>
-                    {t.title}
-                    {now && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-[2px] text-[11px] font-semibold text-white">现在</span>}
-                    {!done && <span className="ml-1.5 text-[13px] font-normal text-faint">计划</span>}
-                  </h3>
-                  <ul className="mt-1.5 space-y-1">
-                    {t.items.map((item) => (
-                      <li key={item} className="text-[15px] leading-[1.5] text-muted">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-
-      {/* ── 联系 ── */}
-      <section id="contact" className="section scroll-mt-12">
-        <div className="wrap">
-          <SectionHead title="联系我" />
-          <div data-reveal style={d(1)}>
-            <p className="max-w-[560px] text-[17px] leading-[1.6] text-muted sm:text-[19px]">
-              实习机会、项目合作，或者看了哪篇文章想聊聊，都可以发邮件或加微信。
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <a href={EMAIL?.href} className="btn-primary">发邮件</a>
-              <Link href="/resume/" className="link-more text-[17px]">看简历</Link>
-              <a href="/wechat-qr.jpg" target="_blank" rel="noreferrer" className="link-more text-[17px]">微信二维码</a>
-              <a href={GITHUB} target="_blank" rel="noreferrer" className="link-more text-[17px]">GitHub</a>
-            </div>
-            {EMAIL && <p className="mt-5 text-[15px] text-muted">{EMAIL.value}</p>}
-          </div>
-        </div>
-      </section>
+      <HomeApp
+        side={side}
+        foot={foot}
+        tabs={[
+          { id: "work", label: "项目", count: WORK.length + others.length, content: work },
+          { id: "blog", label: "博客", count: posts.length, content: blog },
+          { id: "about", label: "关于", content: about },
+        ]}
+      />
     </>
   );
 }

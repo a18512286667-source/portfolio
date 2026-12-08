@@ -1,6 +1,7 @@
 "use client";
+/// <reference types="react/canary" />
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
@@ -9,10 +10,9 @@ import ThemeToggle from "@/components/ThemeToggle";
 import ScrollEffects from "@/components/ScrollEffects";
 import brand from "@/lib/brand.json";
 
-// [href, label, isPageRoute]
+// [href, label, isPageRoute]。/#xxx 是首页里的栏目（见 HomeApp）
 const NAV_LINKS: [string, string, boolean][] = [
   ["/#about", "关于", false],
-  ["/#skills", "技能", false],
   ["/projects/", "项目", true],
   ["/blog/", "博客", true],
   ["/lab/", "实验室", true],
@@ -48,27 +48,17 @@ const FOOTER_COLUMNS: { title: string; links: [string, string, boolean?][] }[] =
   },
 ];
 
-/** 站点标志：和浏览器图标同一个“J”（形状与颜色来自 src/lib/brand.json） */
+/** 站点标志：和浏览器图标同一条“响应曲线”（形状与颜色来自 src/lib/brand.json） */
 function Logo({ size = 22 }: { size?: number }) {
-  const [tx, ty] = brand.offset;
+  const [cx, cy, cr] = brand.dot;
   return (
     <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={brand.top} />
-          <stop offset="1" stopColor={brand.bottom} />
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx={brand.radius} fill="url(#logo-bg)" />
-      <path
-        d={brand.glyph}
-        transform={`translate(${tx} ${ty})`}
-        fill="none"
-        stroke="#fff"
-        strokeWidth={brand.stroke + 8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <rect width="512" height="512" rx={brand.radius} fill={brand.bg} />
+      {/* 深色导航上黑色方块会和背景融在一起：加一圈很淡的白边 */}
+      <rect x="6" y="6" width="500" height="500" rx={brand.radius - 6} fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="12" />
+      {/* 导航里只有 20px：线条加粗一点才清楚 */}
+      <path d={brand.wave} fill="none" stroke={brand.line} strokeWidth={brand.stroke + 8} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={cx} cy={cy} r={cr + 4} fill={brand.accent} />
     </svg>
   );
 }
@@ -132,9 +122,19 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
   const isActive = (href: string) => pathname.startsWith(href.replace(/\/$/, ""));
 
+  const isHome = pathname === "/";
+
   const navItem = ([href, label, isRoute]: [string, string, boolean], className: string, i = 0) => {
     const active = isRoute && isActive(href);
     const cls = clsx(className, active ? "text-foreground" : "text-foreground/70 hover:text-foreground");
+    // 已经在首页时，/#about 这类链接用原生 <a href="#about">：浏览器会触发 hashchange，首页据此切换栏目
+    if (isHome && href.startsWith("/#")) {
+      return (
+        <a key={href} href={href.slice(1)} className={cls} onClick={closeMenu} style={{ "--d": i } as React.CSSProperties}>
+          {label}
+        </a>
+      );
+    }
     return (
       <Link
         key={href}
@@ -160,8 +160,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         aria-label="主导航"
         data-scrolled={scrolled || menuOpen ? "" : undefined}
         className={clsx("sticky top-0 z-50 glass-nav", menuOpen && "!bg-background")}
+        style={{ viewTransitionName: "site-nav" }}
       >
-        <div className="wrap flex h-12 items-center justify-between">
+        <div className={clsx(isHome ? "nav-home" : "wrap", "flex h-12 items-center justify-between")}>
           <Link href="/" className="flex items-center gap-2 text-foreground/90 hover:text-foreground" aria-label="Jing's Lab 首页">
             <Logo size={20} />
             <span className="text-[15px] font-semibold tracking-[-.01em]">Jing&apos;s Lab</span>
@@ -169,9 +170,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
 
           <div className="hidden md:flex items-center gap-8 text-[13px]">
             {NAV_LINKS.map((l) => navItem(l, "nav-link"))}
-            <Link href="/#contact" className="rounded-full bg-primary px-3 py-1 text-[12px] text-white transition-[opacity,transform] hover:opacity-90 active:scale-95">
+            {/* 首页上用原生锚点，触发 hashchange 让首页切到“关于”栏目并滚到联系卡片 */}
+            <a href={isHome ? "#contact" : "/#contact"} className="rounded-full bg-primary px-3 py-1 text-[12px] text-white transition-[opacity,transform] hover:opacity-90 active:scale-95">
               联系我
-            </Link>
+            </a>
             <ThemeToggle className="-mx-1 grid h-8 w-8 place-items-center rounded-full text-foreground/70 hover:text-foreground" />
           </div>
 
@@ -199,20 +201,26 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <div id="mobile-menu" className="menu-panel md:hidden fixed inset-x-0 top-12 bottom-0 z-40 overflow-y-auto bg-background">
           <div className="wrap flex flex-col pt-6">
             {NAV_LINKS.map((l, i) => navItem(l, "py-2.5 text-[28px] font-semibold tracking-[-.02em]", i))}
-            <Link
-              href="/#contact"
+            <a
+              href={isHome ? "#contact" : "/#contact"}
               onClick={closeMenu}
               className="py-2.5 text-[28px] font-semibold tracking-[-.02em] text-link"
               style={{ "--d": NAV_LINKS.length } as React.CSSProperties}
             >
               联系我
-            </Link>
+            </a>
           </div>
         </div>
       )}
 
       {/* 页面内容 */}
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {/* 换页过渡：路径一变，旧内容淡出、新内容上浮淡入（样式见 globals.css 的 .page-enter / .page-exit）。
+            首次加载不播放（default="none"）。浏览器不支持时直接切换。 */}
+        <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
+          <div>{children}</div>
+        </ViewTransition>
+      </main>
 
       {/* ── FOOTER ── */}
       <ScrollEffects />
@@ -229,7 +237,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         </svg>
       </button>
 
-      <footer className="bg-section text-[12px] text-muted">
+      {/* 首页是“应用式”版式，左侧名片里已有这些入口，不再放页脚 */}
+      <footer className={clsx("bg-section text-[12px] text-muted", isHome && "hidden")}>
         <div className="wrap pt-10 pb-8">
           <p className="pb-6 border-b border-line leading-relaxed">
             Jing&apos;s Lab，靖淯茗的个人网站。站点和其他服务都跑在 fitpiece.top 这台服务器上。
