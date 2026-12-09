@@ -4,7 +4,9 @@
 
 - 发布前发现 `codex/blog-brand-review-20261129`（含 `codex/blog-release-20261129`）上有已经上线、但本分支没有的提交：备案号页脚、Twikoo 脚本改为本站自带（`public/vendor/twikoo-1.7.11/`）、情侣网站复盘博文和配图、发布记录。已合并进本分支，只有本文件冲突，两边记录都保留了。
 - 新首页把全站页脚隐藏了，备案号会跟着消失。所以在 `HomeApp` 里加了 `legal` 参数，在内容区最底部显示“© 2026 靖淯茗 + 备案号”，电脑和手机都看得到（样式是 `.home-legal`）。
-- tsc、eslint、`npm run build` 都通过。经站长同意后推送分支，并运行 `./deploy.sh`。
+- tsc、eslint、`npm run build` 都通过。分支已推送到 `origin/claude/blog-update-20261129`。
+- **还没有上线**：2026-12-08 运行 `./deploy.sh` 时，服务器在 SSH 握手阶段直接断开（`kex_exchange_identification: Connection closed by remote host`），第一步拉文章就停了，服务器上什么都没改。443 和 22 端口都能连上，可能是 fail2ban 之类的防护暂时封了 IP。站长决定交给 Codex 上线：从本分支的最新提交运行 `./deploy.sh` 即可，它已经包含 `codex/blog-brand-review-20261129` 的全部提交。
+- 上线后请检查：首页底部有备案号；favicon 是黑底白色曲线加蓝点；项目栏的服务器看板会测出毫秒数；`/blog/couple-sites-project-notes/` 能打开，评论能加载。
 
 ## 2026-12-08 第十三轮 · 换站点图标：“响应曲线”（Claude）
 
